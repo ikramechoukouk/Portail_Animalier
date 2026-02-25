@@ -1,3 +1,4 @@
+from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -5,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import RegisterSerializer, CustomTokenObtainPairSerializer
 
+@csrf_exempt
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register(request):
@@ -38,6 +40,7 @@ def register(request):
         'errors': serializer.errors
     }, status=status.HTTP_400_BAD_REQUEST)
 
+@csrf_exempt
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def login(request):
@@ -46,7 +49,7 @@ def login(request):
         refresh = serializer.validated_data['refresh']
         access = serializer.validated_data['access']
         user = serializer.user
-        
+
         return Response({
             'success': True,
             'message': f'Connecté en tant que {user.role}',
@@ -61,11 +64,13 @@ def login(request):
                 'refresh': str(refresh)
             }
         })
-    
-    return Response({
-        'success': False,
-        'message': 'Identifiants incorrects'
-    }, status=status.HTTP_401_UNAUTHORIZED)
+    else:
+        # Retourne une erreur 401 claire si les identifiants sont faux
+        return Response({
+            'success': False,
+            'message': 'Identifiants incorrects',
+            'errors': serializer.errors
+        }, status=status.HTTP_401_UNAUTHORIZED)
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])

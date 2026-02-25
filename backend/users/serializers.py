@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model, authenticate
 from .models import User
 
 User = get_user_model()
@@ -40,20 +40,27 @@ class RegisterSerializer(serializers.ModelSerializer):
         if len(attrs['password']) < 8:
             raise serializers.ValidationError({"password": "Mot de passe trop court (min 8 caractères)"})
         
-        if User.objects.filter(username__iexact=attrs['username']).exists():
-            raise serializers.ValidationError({"username": "Nom d'utilisateur déjà pris"})
-            
         return attrs
 
     def create(self, validated_data):
-        validated_data.pop('password_confirm')
-        validated_data['role'] = 'client'
-        validated_data['username'] = validated_data['username'].lower()
-        validated_data['email'] = validated_data['email'].lower()
-        user = User.objects.create_user(**validated_data)
-        return user
-
+        # Suppression de password_confirm avant la création
+        validated_data.pop('password_confirm', None)
+        # Utilisation de create_user pour hacher le mot de passe correctement
+        return User.objects.create_user(**validated_data)
+        
+        
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        # Permettre la connexion par Email
+        username = attrs.get(self.username_field)
+        if username and '@' in username:
+            try:
+                user = User.objects.get(email=username)
+                attrs[self.username_field] = user.username
+            except User.DoesNotExist:
+                pass # Laisse l'authentification échouer normalement
+        return super().validate(attrs)
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
