@@ -4,6 +4,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import RegisterSerializer, CustomTokenObtainPairSerializer
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -81,3 +83,45 @@ def profile(request):
             'phone': request.user.phone
         }
     })
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def logout(request):
+    """LOGOUT → Blackliste refresh token"""
+    try:
+        refresh_token = request.data["refresh"]
+        token = RefreshToken(refresh_token)
+        token.blacklist()
+        
+        return Response({
+            'success': True,
+            'message': 'Déconnexion réussie ! Tokens invalidés.'
+        }, status=status.HTTP_205_RESET_CONTENT)
+    
+    except Exception as e:
+        return Response({
+            'success': False,
+            'message': 'Erreur déconnexion',
+            'error': str(e)
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def logout_all(request):
+    """LOGOUT TOUS → Blackliste TOUS refresh tokens user"""
+    try:
+        tokens = OutstandingToken.objects.filter(user=request.user)
+        for token in tokens:
+            BlacklistedToken.objects.get_or_create(token=token)
+        
+        return Response({
+            'success': True,
+            'message': f'{tokens.count()} sessions fermées !'
+        }, status=status.HTTP_205_RESET_CONTENT)
+    
+    except Exception as e:
+        return Response({
+            'success': False,
+            'message': 'Erreur',
+            'error': str(e)
+        }, status=status.HTTP_400_BAD_REQUEST)

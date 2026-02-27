@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from .models import User
@@ -61,3 +63,13 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         token['ville'] = user.ville
         token['phone'] = user.phone
         return token
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
+
+    def validate(self, attrs):
+        self.refresh = attrs['refresh']
+        return attrs
+
+    def save(self, **kwargs):
+        token = RefreshToken(self.refresh)
+        token.blacklist()
