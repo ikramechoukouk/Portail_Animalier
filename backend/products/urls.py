@@ -1,0 +1,23 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    #  PUBLIC - Clients (lecture seule)
+    path('animal-types/', views.AnimalTypeListView.as_view(), name='animal-types'),
+    path('categories/', views.CategorieListView.as_view(), name='categories'),
+    path('categories/<int:animal_id>/', views.CategorieByAnimalView.as_view(), name='categories-by-animal'),
+    path('catalogue/', views.ProduitCatalogueView.as_view(), name='catalogue'),
+    
+    #  VENDEUR CRUD - PRODUITS
+    path('admin/products/', views.ProduitListCreateView.as_view(), name='admin-products'),
+    path('admin/products/<int:pk>/', views.ProduitDetailView.as_view(), name='admin-product-detail'),
+    path('mes-produits/', views.MesProduitsView.as_view(), name='mes-produits'),
+    
+    #  VENDEUR CRUD - ANIMAL TYPES
+    path('admin/animal-types/', views.AnimalTypeListCreateView.as_view(), name='admin-animal-types'),
+    path('admin/animal-types/<int:pk>/', views.AnimalTypeDetailView.as_view(), name='admin-animal-type-detail'),
+    
+    #  VENDEUR CRUD - CATÉGORIES
+    path('admin/categories/', views.CategorieListCreateView.as_view(), name='admin-categories'),
+    path('admin/categories/<int:pk>/', views.CategorieDetailView.as_view(), name='admin-categorie-detail'),
+]

@@ -38,19 +38,25 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-'core',
- 'rest_framework',           # ← API
-    'rest_framework_simplejwt', # ← JWT
+    'core',
+    'rest_framework',               # ← API
+    'rest_framework_simplejwt', 
+    'rest_framework_simplejwt.token_blacklist',  # ← OBLIGATOIRE 
     'users',                    # ← Ton module
+    'products',
 ]
 AUTH_USER_MODEL = 'users.User' 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+      'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,  # ✅ Active blacklist
 }
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework_simplejwt.authentication.JWTAuthentication'],
 }
+
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
