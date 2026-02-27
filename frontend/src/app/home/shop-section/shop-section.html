@@ -1,0 +1,47 @@
+<section class="shop">
+  <div class="shop-container">
+    <div class="section-header">
+      <h2 class="section-title">
+        Notre <span class="gradient-text">Boutique</span>
+      </h2>
+    </div>
+
+    <div class="categories">
+      <button *ngFor="let category of categories"
+              [class.active]="category === activeCategory"
+              (click)="setCategory(category)">
+        {{ category }}
+      </button>
+    </div>
+
+    <div class="filters">
+      <button *ngFor="let filter of filters"
+              [class.active]="filter === activeFilter"
+              (click)="setFilter(filter)">
+        {{ filter }}
+      </button>
+    </div>
+
+    <div class="products">
+      <div class="card" *ngFor="let product of products">
+        <div class="image-wrapper">
+          <img [src]="product.image" [alt]="product.title">
+          <span class="badge" *ngIf="product.badge">{{ product.badge }}</span>
+        </div>
+        <div class="card-body">
+          <h3>{{ product.title }}</h3>
+          <div class="rating" *ngIf="product.rating">{{ product.rating }} ({{ product.reviews }} avis)</div>
+          <div class="price">
+            <span class="new">{{ product.price | currency:'EUR' }}</span>
+            <span class="old" *ngIf="product.oldPrice">{{ product.oldPrice | currency:'EUR' }}</span>
+          </div>
+          <button class="add-btn">Ajouter au panier</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="more-products">
+      <button class="btn-outline-shop">Voir plus de produits</button>
+    </div>
+  </div>
+</section>
