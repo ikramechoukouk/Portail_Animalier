@@ -12,7 +12,7 @@
 
   padding: 20px 60px;
 
-  background: rgba(0, 0, 0, 0.45);
+ background: linear-gradient(to right, #F97316, #F59E0B);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 

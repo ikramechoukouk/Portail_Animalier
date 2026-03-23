@@ -4,6 +4,10 @@ import { HeroSectionComponent } from './hero/hero-section.component';
 import { ShopSectionComponent } from './shop-section/shop-section';
 import { FooterComponent } from './footer/footer.component';
 import { NewsletterSectionComponent } from './newsletter-section/newsletter-section';
+import { SpecialOffersComponent } from './sections/special-offers/special-offers.component';
+import { AdoptAnimalsComponent } from './sections/adopt-animals/adopt-animals.component';
+import { BrandsSectionComponent } from './brands-section/brands-section.component';
+
 
 @Component({
   selector: 'app-home',
@@ -12,8 +16,12 @@ import { NewsletterSectionComponent } from './newsletter-section/newsletter-sect
     NavbarComponent,
     HeroSectionComponent,
     ShopSectionComponent,
-    FooterComponent,
-    NewsletterSectionComponent
+    SpecialOffersComponent,
+    BrandsSectionComponent,
+    AdoptAnimalsComponent,
+
+    NewsletterSectionComponent,
+    FooterComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']

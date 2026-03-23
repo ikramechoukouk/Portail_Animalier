@@ -1,24 +1,26 @@
 import { Routes } from '@angular/router';
+import { clientGuard } from './core/guards/client.guard';
+import { ClientDashboardComponent } from './account/client-dashboard/client-dashboard.component';
 
 export const ACCOUNT_ROUTES: Routes = [
     {
         path: '',
-        redirectTo: '',
-        pathMatch: 'full'
+        canActivate: [clientGuard],
+        component: ClientDashboardComponent
     },
     {
         path: 'profile',
-        redirectTo: '',
-        pathMatch: 'full'
+        canActivate: [clientGuard],
+        component: ClientDashboardComponent
     },
     {
         path: 'orders',
-        redirectTo: '',
-        pathMatch: 'full'
+        canActivate: [clientGuard],
+        component: ClientDashboardComponent
     },
     {
         path: 'bookings',
-        redirectTo: '',
-        pathMatch: 'full'
+        canActivate: [clientGuard],
+        component: ClientDashboardComponent
     }
 ];

@@ -1,0 +1,44 @@
+<div class="admin-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+   
+
+    <nav class="sidebar-nav">
+      <a *ngFor="let item of menuItems" 
+         [routerLink]="item.path" 
+         routerLinkActive="active"
+         class="nav-item">
+        <i class="fas {{item.icon}}"></i>
+        <span>{{item.label}}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/" class="nav-item">
+        <i class="fas fa-arrow-left"></i>
+        <span>Retour au site</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <main class="content">
+    <!-- Header -->
+    <header class="content-header">
+      <div class="welcome">
+        <h1>Bonjour Admin <i class="fas fa-hand-wave"></i></h1>
+        <p>Bienvenue dans votre espace de gestion</p>
+      </div>
+      <div class="user-info">
+        <span class="user-name">Administrateur</span>
+        <div class="user-avatar">
+          <i class="fas fa-user-circle"></i>
+        </div>
+      </div>
+    </header>
+    
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

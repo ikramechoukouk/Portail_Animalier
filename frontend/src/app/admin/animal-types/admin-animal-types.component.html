@@ -1,0 +1,52 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1>🐾 Types d'Animaux</h1>
+      <p>{{ types().length }} type(s)</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">+ Ajouter</button>
+  </div>
+
+  <div class="types-grid">
+    @for (t of types(); track t.id) {
+      <div class="type-card">
+        <span class="type-emoji">{{ t.emoji }}</span>
+        <h3>{{ t.nom }}</h3>
+        <div class="type-actions">
+          <button class="btn-edit" (click)="openModal(t)">✏️ Modifier</button>
+          <button class="btn-delete" (click)="delete(t)">🗑️</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editing() ? 'Modifier' : 'Nouveau type' }}</h2>
+        <button (click)="closeModal()">✕</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <div class="form-row">
+          <div class="field">
+            <label>Emoji</label>
+            <input formControlName="emoji" placeholder="🐶" maxlength="5" style="font-size:1.5rem;text-align:center;" />
+          </div>
+          <div class="field" style="flex:2">
+            <label>Nom *</label>
+            <input formControlName="nom" placeholder="Ex: Chien, Chat..." />
+          </div>
+        </div>
+        @if (errorMsg()) { <div class="alert-error">{{ errorMsg() }}</div> }
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : (editing() ? 'Modifier' : 'Créer') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

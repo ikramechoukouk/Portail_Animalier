@@ -20,8 +20,8 @@ interface Product {
 })
 export class ShopSectionComponent {
 
-  categories = ['Chien', 'Chat', 'Lapin', 'Oiseau', 'Poisson', 'Hamster'];
-  activeCategory = 'Chien';
+  categories = ['Tous', 'Chien', 'Chat'];
+  activeCategory = 'Tous';
 
   filters = ['Tous', 'Alimentation', 'Accessoires', 'Jouets', 'Soins'];
   activeFilter = 'Tous';

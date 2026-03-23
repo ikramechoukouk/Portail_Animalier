@@ -1,0 +1,66 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1>🏷️ Gestion des Catégories</h1>
+      <p>{{ categories().length }} catégorie(s)</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">+ Ajouter</button>
+  </div>
+
+  <div class="cards-grid">
+    @for (c of categories(); track c.id) {
+      <div class="cat-card">
+        @if (c.image) {
+          <img class="cat-img" [src]="'http://localhost:8000' + c.image" [alt]="c.nom" />
+        } @else {
+          <div class="cat-placeholder">{{ c.animal_type.emoji }}</div>
+        }
+        <div class="cat-info">
+          <span class="cat-animal">{{ c.animal_type.emoji }} {{ c.animal_type.nom }}</span>
+          <h3>{{ c.nom }}</h3>
+        </div>
+        <div class="cat-actions">
+          <button class="btn-edit" (click)="openModal(c)">✏️</button>
+          <button class="btn-delete" (click)="delete(c)">🗑️</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editing() ? 'Modifier' : 'Nouvelle catégorie' }}</h2>
+        <button (click)="closeModal()">✕</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <div class="field">
+          <label>Nom *</label>
+          <input formControlName="nom" placeholder="Nom de la catégorie" />
+        </div>
+        <div class="field">
+          <label>Type d'animal *</label>
+          <select formControlName="animal_type">
+            <option value="">-- Choisir --</option>
+            @for (a of animalTypes(); track a.id) {
+              <option [value]="a.id">{{ a.emoji }} {{ a.nom }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label>Image</label>
+          <input type="file" accept="image/*" (change)="onFileChange($event)" />
+        </div>
+        @if (errorMsg()) { <div class="alert-error">{{ errorMsg() }}</div> }
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : (editing() ? 'Modifier' : 'Créer') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

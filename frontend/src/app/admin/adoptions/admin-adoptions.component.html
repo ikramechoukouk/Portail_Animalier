@@ -1,0 +1,47 @@
+<div class="page-header">
+  <h2><i class="fas fa-heart"></i> Gestion des Demandes d'Adoption</h2>
+</div>
+
+<div class="top-bar">
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Rechercher une demande..." />
+  </div>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Animal</th>
+      <th>Client</th>
+      <th>Date</th>
+      <th>Statut</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let adoption of adoptions">
+      <td><strong>{{adoption.id}}</strong></td>
+      <td>{{adoption.animal}}</td>
+      <td>{{adoption.client}}</td>
+      <td>{{adoption.date}}</td>
+      <td>
+        <span class="status-badge" [class]="adoption.status.toLowerCase()">
+          {{adoption.status}}
+        </span>
+      </td>
+      <td>
+        <button class="action-btn view" title="Voir">
+          <i class="fas fa-eye"></i>
+        </button>
+        <button class="action-btn edit" title="Modifier">
+          <i class="fas fa-check"></i>
+        </button>
+        <button class="action-btn delete" title="Rejeter">
+          <i class="fas fa-times"></i>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>

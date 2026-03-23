@@ -1,8 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { AuthService } from '../auth';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +14,7 @@ import { AuthService } from '../auth';
 export class Login {
   private auth = inject(AuthService);
   private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
 
   protected isLoading = signal(false);
   protected error = signal('');
@@ -42,16 +43,36 @@ export class Login {
     this.auth.login(loginData).subscribe({
       next: (res: any) => {
         this.isLoading.set(false);
-        if (res.success && res.tokens) {
+        
+        // Check for token in different possible response structures
+        const token = res.access || res.tokens?.access;
+        const userRole = res.user?.role;
+        const username = res.user?.username || res.username || this.username;
+
+        if (token) {
           // Show welcome message with username
-          this.success.set(`Bienvenue ${res.user.username} !`);
-          localStorage.setItem('access', res.tokens.access);
-          localStorage.setItem('refresh', res.tokens.refresh);
-          localStorage.setItem('username', res.user.username);
-          // Redirect after showing success message
-          setTimeout(() => {
-            this.router.navigate(['/']);
-          }, 1500);
+          this.success.set(`Bienvenue ${username} !`);
+          if (username && isPlatformBrowser(this.platformId)) {
+            localStorage.setItem('username', username);
+          }
+          
+          // Debug: log entire response
+          console.log('Login response:', JSON.stringify(res));
+          console.log('userRole from response:', userRole);
+          
+          // Use userRole from response directly
+         const role = (userRole || 'client').toLowerCase();
+          
+          console.log('Final role for redirect:', role);
+          
+          // Redirect immediately based on role
+          if (role === 'VENDEUR') {
+            console.log('Redirecting to /admin');
+            this.router.navigate(['/admin']);
+          } else {
+            console.log('Redirecting to /account');
+            this.router.navigate(['/account']);
+          }
         } else {
           this.error.set(res.message || 'Identifiants invalides');
         }

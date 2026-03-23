@@ -10,12 +10,13 @@
 }
 
 .register-card {
+  position: relative;
   width: 100%;
   max-width: 600px;
   background: white;
   border-radius: 20px;
   box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .login-header {
@@ -137,5 +138,40 @@
   
   .register-card {
     max-width: 100%;
+  }
+}
+
+/* Close icon */
+.close-icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  transition: background 0.3s ease;
+  z-index: 10;
+}
+
+.close-icon:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .close-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    top: 10px;
+    right: 10px;
   }
 }

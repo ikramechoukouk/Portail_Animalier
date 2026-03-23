@@ -1,0 +1,125 @@
+.admin-container {
+  display: flex;
+  height: 100vh;
+  background: #f8fafc;
+}
+
+.sidebar {
+  width: 220px;
+  background: #ffffff;
+  color: #334155;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar-header {
+  padding: 20px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 8px;
+  overflow-y: auto;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #475569;
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: all 0.25s ease;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.nav-item i {
+  width: 18px;
+  text-align: center;
+  font-size: 18px;
+}
+
+.nav-item:hover {
+  background: #fef3c7;
+  color: #92400e;
+  transform: translateX(4px);
+}
+
+.nav-item.active {
+  background: #f97316;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+}
+
+.sidebar-footer {
+  padding: 12px 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.content {
+  flex: 1;
+  padding: 28px;
+  background: #f8fafc;
+  overflow-y: auto;
+}
+
+/* Content Header */
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.welcome h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome h1 i {
+  color: #f97316;
+}
+
+.welcome p {
+  font-size: 14px;
+  color: #f97316;
+  margin: 0;
+  font-weight: 500;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f97316;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}

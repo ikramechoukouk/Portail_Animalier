@@ -1,0 +1,122 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1>🛒 Gestion des Produits</h1>
+      <p>{{ products().length }} produit(s) au total</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">+ Ajouter un produit</button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Chargement...</div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Marque</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of products(); track p.id) {
+            <tr>
+              <td>
+                @if (p.image) {
+                  <img class="thumb" [src]="'http://localhost:8000' + p.image" />
+                } @else {
+                  <span class="thumb-placeholder">🐾</span>
+                }
+              </td>
+              <td><strong>{{ p.nom }}</strong></td>
+              <td>{{ p.categorie.animal_type.emoji }} {{ p.categorie.nom }}</td>
+              <td class="price">{{ p.prix }} DZD</td>
+              <td [class.low-stock]="p.stock < 10">{{ p.stock }}</td>
+              <td>{{ p.marque || '—' }}</td>
+              <td>
+                <button class="btn-edit" (click)="openModal(p)">✏️</button>
+                <button class="btn-delete" (click)="delete(p)">🗑️</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<!-- Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingProduct() ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+        <button (click)="closeModal()">✕</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <div class="form-row">
+          <div class="field">
+            <label>Nom *</label>
+            <input formControlName="nom" placeholder="Nom du produit" />
+          </div>
+          <div class="field">
+            <label>Marque</label>
+            <input formControlName="marque" placeholder="Marque" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label>Prix (DZD) *</label>
+            <input formControlName="prix" type="number" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label>Stock *</label>
+            <input formControlName="stock" type="number" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Poids</label>
+            <input formControlName="poids" placeholder="2kg, 500g..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Catégorie *</label>
+          <select formControlName="categorie">
+            <option value="">-- Choisir --</option>
+            @for (c of categories(); track c.id) {
+              <option [value]="c.id">{{ c.animal_type.emoji }} {{ c.nom }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Description *</label>
+          <textarea formControlName="description" rows="3" placeholder="Description du produit"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Image</label>
+          <input type="file" accept="image/*" (change)="onFileChange($event)" />
+        </div>
+
+        @if (errorMsg()) {
+          <div class="alert-error">{{ errorMsg() }}</div>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Annuler</button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Enregistrement...' : (editingProduct() ? 'Modifier' : 'Créer') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

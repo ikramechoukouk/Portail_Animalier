@@ -1,0 +1,76 @@
+<section class="adopt-section py-24 bg-white">
+  <div class="container mx-auto px-6">
+    <!-- Header -->
+    <div class="text-center mb-20">
+      <h2 class="text-4xl md:text-5xl font-serif font-bold bg-gradient-to-r from-gray-900 to-dark-charcoal bg-clip-text text-transparent mb-4">
+        Adoptez un Animal
+      </h2>
+      <p class="text-gray-500 text-lg max-w-2xl mx-auto font-medium leading-relaxed">
+        Trouvez votre compagnon idéal parmi nos animaux disponibles. Chaque adoption change une vie.
+      </p>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+      <div class="group" *ngFor="let animal of animals">
+        <a routerLink="/animals/{{animal.id}}" class="block">
+          <div class="relative bg-white rounded-3xl shadow-2xl overflow-hidden hover:shadow-3xl transition-all duration-500 group-hover:-translate-y-4">
+            <!-- Status Badge -->
+            <div class="absolute top-4 left-4 z-10">
+              <span class="px-4 py-2 rounded-full text-white text-sm font-bold whitespace-nowrap shadow-lg"
+                    [ngClass]="getStatusBadgeClass(animal.status)">
+                {{ getStatusLabel(animal.status) }}
+              </span>
+            </div>
+
+            <!-- Heart Icon -->
+            <div class="absolute top-4 right-4 z-10 bg-gray-100 hover:bg-rose-100 p-3 rounded-3xl cursor-pointer transition-all duration-300 hover:scale-110"
+                 (click)="toggleFavorite(animal); $event.stopPropagation(); $event.preventDefault()">
+              <i class="fa-regular fa-heart text-gray-400 text-xl group-hover:text-rose-500"
+                 [class.fa-solid]="animal.isFavorite"
+                 [class.text-rose-500]="animal.isFavorite"></i>
+            </div>
+
+            <!-- Image -->
+            <div class="relative h-72 overflow-hidden group-hover:scale-[1.03] transition-transform duration-700">
+              <img [src]="animal.image" alt="{{animal.name}}, {{animal.breed}} - À adopter" class="w-full h-full object-cover" loading="lazy">
+            </div>
+
+            <!-- Metadata -->
+            <div class="p-6 pt-4">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-serif text-xl font-bold text-gray-900">
+                  {{ animal.name }}
+                </h4>
+                <span class="px-3 py-1 bg-gradient-to-r from-gold to-yellow-400 text-white text-xs font-bold rounded-full shadow-sm">
+                  {{ animal.species }}
+                </span>
+              </div>
+
+              <p class="text-gray-500 font-medium mb-4">{{ animal.breed }}</p>
+
+              <div class="flex items-center space-x-6 text-sm text-gray-500">
+                <div class="flex items-center space-x-2">
+                  <i class="fa-solid fa-cake-candles text-gold"></i>
+                  <span>{{ animal.age }}</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <i class="fa-solid fa-location-dot text-gold"></i>
+                  <span>{{ animal.location }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- View All Button -->
+    <div class="text-center">
+      <a routerLink="/adoptions" class="inline-flex items-center space-x-3 bg-gradient-to-r from-gold to-yellow-400 hover:from-yellow-400 hover:to-gold text-white font-bold py-5 px-12 rounded-3xl text-lg shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-1">
+        <span>Voir toutes les annonces d'adoption</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</section>

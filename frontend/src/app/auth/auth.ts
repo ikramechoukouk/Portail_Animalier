@@ -6,20 +6,21 @@ import { AuthResponse, RegisterRequest, UserCredentials } from './login/auth.mod
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
-  private API = 'http://localhost:8000/api/users';
+  private API = 'http://127.0.0.1:8000/api/users';
 
   constructor(private http: HttpClient) {}
 
  login(data: any) {
   return this.http.post<any>(
-    'http://localhost:8000/api/users/login/',
+  'http://127.0.0.1:8000/api/users/login/',
+    
     data
   );
 }
 
 register(data: any) {
   return this.http.post<any>(
-    'http://localhost:8000/api/users/register/',
+    'http://127.0.0.1:8000/api/users/register/',
     data
   );
 }

@@ -1,0 +1,240 @@
+.admin-page { 
+  padding: 2rem; 
+  background: #f8fafc; 
+  min-height: 100vh; 
+  max-width: 1400px; 
+  margin: 0 auto; 
+}
+
+.admin-header { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 2rem; 
+}
+
+.admin-header h1 { 
+  color: #1e293b; 
+  font-size: 1.8rem; 
+  margin: 0 0 0.25rem; 
+}
+
+.admin-header p { 
+  color: #64748b; 
+  font-size: 0.9rem; 
+  margin: 0; 
+}
+
+.btn-primary { 
+  background: #f97316; 
+  color: #ffffff; 
+  border: none; 
+  padding: 0.75rem 1.5rem; 
+  border-radius: 8px; 
+  font-size: 0.95rem; 
+  font-weight: 600; 
+  cursor: pointer; 
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) { 
+  background: #fb923c; 
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 146, 60, 0.4);
+}
+
+.btn-primary:disabled { 
+  opacity: 0.6; 
+  cursor: not-allowed; 
+}
+
+.types-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
+  gap: 1.5rem; 
+}
+
+.type-card {
+  background: #ffffff; 
+  border-radius: 16px; 
+  padding: 2rem 1.5rem;
+  text-align: center; 
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.type-card:hover { 
+  transform: translateY(-6px); 
+  border-color: #f97316;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.15); 
+}
+
+.type-emoji { 
+  font-size: 4rem; 
+  display: block; 
+  margin-bottom: 1rem; 
+  background: linear-gradient(135deg, #f97316, #fb923c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+h3 { 
+  color: #1e293b; 
+  margin: 0 0 1.5rem; 
+  font-size: 1.25rem; 
+  font-weight: 700;
+}
+
+.type-actions { 
+  display: flex; 
+  gap: 1rem; 
+  justify-content: center; 
+}
+
+.btn-edit {
+  background: transparent;
+  border: 2px solid #f97316; 
+  color: #f97316; 
+  padding: 0.6rem 1.25rem; 
+  border-radius: 10px;
+  font-size: 0.9rem; 
+  cursor: pointer; 
+  transition: all 0.25s ease;
+  font-weight: 600;
+}
+
+.btn-edit:hover { 
+  background: #f97316; 
+  color: #ffffff; 
+  transform: translateY(-1px);
+}
+
+.btn-delete { 
+  background: transparent; 
+  border: none; 
+  cursor: pointer; 
+  padding: 0.5rem; 
+  border-radius: 6px; 
+  font-size: 1.1rem; 
+  transition: all 0.25s;
+}
+
+.btn-delete:hover { 
+  background: #fee2e2; 
+  color: #dc2626;
+}
+
+/* Modal */
+.modal-overlay { 
+  position: fixed; 
+  inset: 0; 
+  background: rgba(0,0,0,0.5); 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  z-index: 1000; 
+  padding: 1rem; 
+}
+
+.modal { 
+  background: #ffffff; 
+  border-radius: 16px; 
+  width: 100%; 
+  max-width: 450px; 
+  border: 1px solid #e2e8f0; 
+}
+
+.modal-header { 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  padding: 1.5rem 1.75rem; 
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-header h2 { 
+  color: #1e293b; 
+  margin: 0; 
+  font-size: 1.25rem; 
+}
+
+.modal-header button { 
+  background: none; 
+  border: none; 
+  color: #64748b; 
+  font-size: 1.25rem; 
+  cursor: pointer; 
+}
+
+.modal-form { 
+  padding: 1.75rem; 
+}
+
+.form-row { 
+  display: flex; 
+  gap: 1rem; 
+}
+
+.field { 
+  margin-bottom: 1.25rem; 
+  flex: 1; 
+}
+
+label { 
+  display: block; 
+  color: #475569; 
+  font-size: 0.85rem; 
+  margin-bottom: 0.5rem; 
+  font-weight: 500;
+}
+
+input { 
+  width: 100%; 
+  padding: 0.75rem 1rem; 
+  background: #ffffff; 
+  border: 2px solid #e2e8f0; 
+  border-radius: 10px; 
+  color: #1e293b; 
+  font-size: 0.95rem; 
+  box-sizing: border-box;
+  transition: border-color 0.25s;
+}
+
+input:focus { 
+  outline: none; 
+  border-color: #f97316; 
+}
+
+.alert-error { 
+  background: #fef2f2; 
+  border: 1px solid #fecaca; 
+  color: #dc2626; 
+  padding: 0.875rem 1.25rem; 
+  border-radius: 10px; 
+  font-size: 0.875rem; 
+  margin-bottom: 1rem; 
+}
+
+.modal-actions { 
+  display: flex; 
+  gap: 1rem; 
+  justify-content: flex-end; 
+}
+
+.btn-cancel { 
+  background: #f1f5f9; 
+  color: #475569; 
+  border: 1px solid #e2e8f0; 
+  padding: 0.75rem 1.5rem; 
+  border-radius: 10px; 
+  cursor: pointer; 
+  transition: all 0.25s ease;
+}
+
+.btn-cancel:hover { 
+  background: #e2e8f0; 
+  color: #334155; 
+}

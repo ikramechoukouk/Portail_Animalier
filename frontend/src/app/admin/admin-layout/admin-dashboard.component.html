@@ -1,0 +1,48 @@
+<div class="dashboard">
+  <div class="welcome-header">
+    <h1>Bonjour Administrateur <span class="wave">👋</span></h1>
+    <p class="subtitle">Bienvenue dans votre espace d'administration</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card orders">
+      <div class="stat-icon">
+        <i class="fas fa-shopping-cart"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-value">{{stats.newOrders}}</span>
+        <span class="stat-label">Nouvelles Commandes</span>
+      </div>
+    </div>
+
+    <div class="stat-card adoptions">
+      <div class="stat-icon">
+        <i class="fas fa-heart"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-value">{{stats.newAdoptions}}</span>
+        <span class="stat-label">Demandes Adoption</span>
+      </div>
+    </div>
+
+    <div class="stat-card products">
+      <div class="stat-icon">
+        <i class="fas fa-box"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-value">{{stats.totalProducts}}</span>
+        <span class="stat-label">Total Produits</span>
+      </div>
+    </div>
+
+    <div class="stat-card sales">
+      <div class="stat-icon">
+        <i class="fas fa-dollar-sign"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-value">{{stats.totalSales}} DT</span>
+        <span class="stat-label">Total Ventes</span>
+      </div>
+    </div>
+  </div>
+</div>

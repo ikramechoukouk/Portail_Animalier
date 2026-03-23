@@ -1,0 +1,86 @@
+<section class="special-offers py-20"> <!-- fond général clair -->
+  <div class="container mx-auto px-6">
+    
+    <!-- Title -->
+    <div class="text-center mb-16">
+      <h2 class="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-4">
+        Offres Spéciales
+      </h2>
+    </div>
+
+    <div class="relative">
+      <!-- Navigation Left -->
+      <button 
+        aria-label="Slide précédent"
+        class="absolute left-4 top-1/2 -translate-y-1/2 bg-white shadow-lg p-3 rounded-full transition-all duration-300 z-10 hover:scale-110"
+        (click)="prevSlide()">
+        <i class="fa-solid fa-chevron-left text-xl text-gray-700"></i>
+      </button>
+
+      <!-- Carousel -->
+      <div class="carousel overflow-hidden">
+        <div class="flex transition-transform duration-500 ease-in-out" [style.transform]="'translateX(-' + transformValue + ')'">
+          
+          <ng-container *ngFor="let offer of offers">
+            <div class="carousel-card min-w-[33.33%] px-4">
+              
+              <div class="rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 mx-2">
+                
+                <!-- Image -->
+                <div class="relative h-64 overflow-hidden rounded-t-3xl">
+                  <img [src]="offer.image" alt="{{offer.title}}" class="w-full h-full object-cover" loading="lazy">
+                  
+                  <!-- Discount Badge -->
+                  <div class="absolute top-4 left-4">
+                    <span class="px-3 py-1 bg-orange-500 text-white text-xs font-bold rounded-full shadow">
+                      {{ offer.discountBadge }}
+                    </span>
+                  </div>
+
+                  <!-- Status Badge -->
+                  <div class="absolute top-4 right-4">
+                    <span class="px-3 py-1 bg-black text-white text-xs font-semibold rounded-full shadow">
+                      {{ offer.statusBadge }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6">
+                  <h3 class="font-serif text-xl font-bold text-gray-900 mb-3">
+                    {{ offer.title }}
+                  </h3>
+                  
+                  <div class="flex items-baseline space-x-2 mb-4">
+                    <span class="text-2xl font-bold text-orange-500">
+                      {{ offer.currentPrice | currency:'EUR':'symbol':'1.2-2' }}
+                    </span>
+                    <span class="text-sm text-gray-400 line-through">
+                      {{ offer.oldPrice | currency:'EUR':'symbol':'1.2-2' }}
+                    </span>
+                  </div>
+
+                  <!-- BTN ORANGE -->
+                  <button class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 px-6 rounded-2xl font-semibold transition-all duration-300 hover:scale-[1.03]">
+                    Ajouter au panier
+                  </button>
+
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+        </div>
+      </div>
+
+      <!-- Navigation Right -->
+      <button 
+        aria-label="Slide suivant"
+        class="absolute right-4 top-1/2 -translate-y-1/2 bg-white shadow-lg p-3 rounded-full transition-all duration-300 z-10 hover:scale-110"
+        (click)="nextSlide()">
+        <i class="fa-solid fa-chevron-right text-xl text-gray-700"></i>
+      </button>
+
+    </div>
+  </div>
+</section>

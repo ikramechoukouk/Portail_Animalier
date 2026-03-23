@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .adopt-section {
+    @apply relative py-24 bg-gradient-to-b from-white to-gray-50;
+  }
+
+  .adopt-section::before {
+    content: '';
+    @apply absolute top-0 left-0 right-0 h-[1px] opacity-50;
+    background: linear-gradient(to right, transparent, #D4AF37, transparent);
+  }
+
+  /* Heart hover fix */
+  .group:hover .fa-regular.fa-heart,
+  .group:hover .heart-icon {
+    @apply text-rose-500 bg-rose-100 scale-110 transition-all duration-300;
+  }
+
+  /* Professional card hover */
+  .animal-card {
+    @apply group hover:shadow-2xl hover:-translate-y-2 transition-all duration-500;
+  }
+
+  .animal-card img {
+    @apply hover:scale-105 transition-transform duration-700;
+  }
+}
+
+@layer utilities {
+  .grid-cols-pet {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8;
+  }
+}

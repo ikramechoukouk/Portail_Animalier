@@ -3,7 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
-from .serializers import RegisterSerializer, CustomTokenObtainPairSerializer
+from .serializers import RegisterSerializer, CustomTokenObtainPairSerializer, LogoutSerializer
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
 
 
@@ -88,22 +88,19 @@ def profile(request):
 @permission_classes([IsAuthenticated])
 def logout(request):
     """LOGOUT → Blackliste refresh token"""
-    try:
-        refresh_token = request.data["refresh"]
-        token = RefreshToken(refresh_token)
-        token.blacklist()
-        
+    serializer = LogoutSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
         return Response({
             'success': True,
             'message': 'Déconnexion réussie ! Tokens invalidés.'
         }, status=status.HTTP_205_RESET_CONTENT)
     
-    except Exception as e:
-        return Response({
-            'success': False,
-            'message': 'Erreur déconnexion',
-            'error': str(e)
-        }, status=status.HTTP_400_BAD_REQUEST)
+    return Response({
+        'success': False,
+        'message': 'Erreur déconnexion',
+        'errors': serializer.errors
+    }, status=status.HTTP_400_BAD_REQUEST)
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
