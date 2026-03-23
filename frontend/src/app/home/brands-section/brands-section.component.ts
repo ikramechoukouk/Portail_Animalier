@@ -22,6 +22,5 @@ export class BrandsSectionComponent {
     { name: 'Odourlock', logo: 'assets/odourclock.jpg', link: '/shop/brands/odourclock' },
     { name: 'Primal', logo: 'assets/primal.png', link: '/shop/brands/primal' },
     { name: 'Royal Canin', logo: 'assets/royal.jpg', link: '/shop/brands/royal' },
-    { name: 'Stella & Chewy', logo: 'assets/stella.jpg', link: '/shop/brands/stella' },
   ];
 }

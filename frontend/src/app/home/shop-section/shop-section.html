@@ -1,50 +1,68 @@
-<section class="shop">
-  <div class="shop-container">
-<div class="text-center mb-16">
+<section class="shop py-20 bg-gray-50">
+  <div class="container mx-auto px-6">
+
+    <!-- Title -->
+    <div class="text-center mb-16">
       <h2 class="text-4xl md:text-5xl font-serif font-bold bg-gradient-to-r from-gray-900 to-dark-charcoal bg-clip-text text-transparent mb-4">
         Notre Boutique
       </h2>
     </div>
 
-    <div class="categories">
+    <!-- Categories -->
+    <div class="flex justify-center flex-wrap gap-4 mb-8">
       <button *ngFor="let category of categories"
               [class.active]="category === activeCategory"
-              (click)="setCategory(category)">
+              (click)="setCategory(category)"
+              class="px-4 py-2 rounded-full border border-gray-300 hover:bg-gray-100 transition">
         {{ category }}
       </button>
     </div>
 
-    <div class="filters">
+    <!-- Filters -->
+    <div class="flex justify-center flex-wrap gap-4 mb-12">
       <button *ngFor="let filter of filters"
               [class.active]="filter === activeFilter"
-              (click)="setFilter(filter)">
+              (click)="setFilter(filter)"
+              class="px-4 py-2 rounded-full border border-gray-300 hover:bg-gray-100 transition">
         {{ filter }}
       </button>
     </div>
 
-    <div class="products">
-      <div class="card" *ngFor="let product of products">
-        <div class="image-wrapper">
-          <img [src]="product.image" [alt]="product.title">
-          <span class="badge" *ngIf="product.badge">{{ product.badge }}</span>
+    <!-- Products Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group" *ngFor="let product of products">
+        
+        <!-- Image -->
+        <div class="relative h-64 overflow-hidden rounded-t-3xl">
+          <img [src]="product.image" [alt]="product.title"
+               class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+          <span *ngIf="product.badge" class="absolute top-4 left-4 px-3 py-1 bg-[#FF9900] text-white text-xs font-bold rounded-full shadow">
+            {{ product.badge }}
+          </span>
         </div>
-        <div class="card-body">
-          <h3>{{ product.title }}</h3>
-          <div class="rating" *ngIf="product.rating">{{ product.rating }} ({{ product.reviews }} avis)</div>
-          <div class="price">
-            <span class="new">{{ product.price | currency:'EUR' }}</span>
-            <span class="old" *ngIf="product.oldPrice">{{ product.oldPrice | currency:'EUR' }}</span>
+
+        <!-- Content -->
+        <div class="p-6">
+          <h3 class="font-serif text-xl font-bold text-gray-900 mb-3">{{ product.title }}</h3>
+          
+          <div class="flex items-center text-yellow-400 mb-3" *ngIf="product.rating">
+            <i class="fa-solid fa-star mr-1"></i>
+            <span class="font-bold text-gray-900">{{ product.rating }}</span>
+            <span class="text-gray-400 text-sm ml-1">({{ product.reviews }} avis)</span>
           </div>
-          <button class="add-btn">Ajouter au panier</button>
+
+          <div class="flex items-baseline space-x-2 mb-4">
+            <span class="text-2xl font-bold text-[#FF9900]">{{ product.price | currency:'EUR' }}</span>
+            <span class="text-sm text-gray-400 line-through" *ngIf="product.oldPrice">{{ product.oldPrice | currency:'EUR' }}</span>
+          </div>
+
+          <button class="w-full bg-[#FF9900] hover:bg-orange-600 text-white py-3 px-6 rounded-2xl font-semibold transition-all duration-300 hover:scale-[1.03]">
+            Ajouter au panier
+          </button>
         </div>
+
       </div>
     </div>
 
-    <div class="more-products">
-      <a routerLink="/" class="inline-flex items-center space-x-3 bg-gradient-to-r from-gold to-yellow-400 hover:from-yellow-400 hover:to-gold text-white font-bold py-5 px-12 rounded-3xl text-lg shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-1">
-        <span> Voir plus de produits</span>
-        <i class="fa-solid fa-arrow-right"></i>
-      </a>
-    </div>
   </div>
 </section>
