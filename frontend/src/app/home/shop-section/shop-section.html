@@ -29,7 +29,7 @@
     </div>
 
     <!-- Products Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       <div class="rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group" *ngFor="let product of products">
         
         <!-- Image -->
@@ -64,5 +64,12 @@
       </div>
     </div>
 
+   
+   <div class="text-center mt-12">
+      <a routerLink="/" class="inline-flex items-center space-x-3 bg-gradient-to-r from-gold to-yellow-400 hover:from-yellow-400 hover:to-gold text-white font-bold py-5 px-12 rounded-3xl text-lg shadow-2xl hover:shadow-3xl transition-all duration-300 hover:-translate-y-1">
+        <span> Voir tous les produits </span>
+       
+      </a>
+    </div>
   </div>
 </section>

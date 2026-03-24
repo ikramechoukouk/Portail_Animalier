@@ -28,30 +28,30 @@ export class ShopSectionComponent {
 
   products: Product[] = [
     {
-      title: 'Nourriture Premium Bio',
+      title: 'Nourriture Chien Premium Bio',
       price: 28.99,
       oldPrice: 35.99,
       image: 'assets/shop1.jpg',
       rating: 4.8,
       reviews: 324,
-      badge: 'Bestseller'
+      badge: 'Pour Chien'
     },
     {
-      title: 'Collier & Laisse Cuir',
-      price: 45.00,
+      title: 'Jouet Chat Interactif',
+      price: 22.50,
       image: 'assets/shop2.jpg',
       rating: 4.9,
       reviews: 187,
-      badge: 'Nouveau'
+      badge: 'Pour Chat'
     },
     {
-      title: 'Harnais Ergonomique',
+      title: 'Harnais Oiseau Confort',
       price: 38.00,
       oldPrice: 48.00,
       image: 'assets/shop3.jpg',
       rating: 4.9,
       reviews: 98,
-      badge: 'Premium'
+      badge: 'Pour Oiseaux'
     }
   ];
 
