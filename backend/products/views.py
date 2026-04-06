@@ -1,13 +1,15 @@
+from rest_framework import generics
 from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveUpdateDestroyAPIView
-from rest_framework.permissions import IsAuthenticated
-from rest_framework import permissions
-from .models import AnimalType, Categorie, Produit
+from rest_framework.permissions import IsAuthenticated 
+from rest_framework import permissions 
+from .models import AnimalType, Categorie, Commande, Produit
 from .serializers import (
     AnimalTypeSerializer, AnimalTypeCreateSerializer,
-    CategorieSerializer, CategorieCreateSerializer,
-    ProduitDetailSerializer, ProduitCreateSerializer
+    CategorieSerializer, CategorieCreateSerializer, CommandeCreateSerializer, CommandeUpdateSerializer,
+    ProduitDetailSerializer, ProduitCreateSerializer,
+    CommandeListSerializer, LigneCommandeSerializer
 )
-from .permissions import IsProprietaire
+from .permissions import IsProprietaire , IsClient
 
 # ===============================
 # 📱 VUES PUBLIQUES - TOUS
@@ -89,3 +91,25 @@ class MesProduitsView(ListAPIView):
     serializer_class = ProduitDetailSerializer
     permission_classes = [IsAuthenticated]
     queryset = Produit.objects.all()
+
+class CommandeListCreateView(generics.ListCreateAPIView):
+    permission_classes = [IsAuthenticated, IsClient]
+    
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return CommandeCreateSerializer
+        return CommandeListSerializer
+    
+    def get_queryset(self):
+        return Commande.objects.filter(client=self.request.user).order_by('-date_creation')
+    
+class CommandeDetailView(generics.RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated, IsClient]
+    
+    def get_serializer_class(self):
+        if self.request.method in ['PUT', 'PATCH']:
+            return CommandeUpdateSerializer  #  Update
+        return CommandeListSerializer       # GET/DELETE
+    
+    def get_queryset(self):
+        return Commande.objects.filter(client=self.request.user)

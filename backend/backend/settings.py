@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-80bv_6$6h48a27iz=&d0!ontz2)!lqjuuriwmgq@4-q6zyn(g7
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 
 # Application definition
@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',  # ← OBLIGATOIRE 
     'users',                    # ← Ton module
     'products',
+    
 ]
 AUTH_USER_MODEL = 'users.User' 
 SIMPLE_JWT = {

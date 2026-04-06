@@ -28,3 +28,25 @@ class ProduitPermission(permissions.BasePermission):
             request.user.is_authenticated and 
             request.user.role == 'vendeur'
         )
+
+class IsClient(permissions.BasePermission):
+    """
+    SEUL role='client' peut créer/voir SES commandes
+    """
+    def has_permission(self, request, view):
+        return (
+            request.user.is_authenticated and 
+            hasattr(request.user, 'role') and 
+            request.user.role == 'client'
+        )
+
+class IsVendeur(permissions.BasePermission):
+    """
+    SEUL role='vendeur' gère produits/admin
+    """
+    def has_permission(self, request, view):
+        return (
+            request.user.is_authenticated and 
+            hasattr(request.user, 'role') and 
+            request.user.role == 'vendeur'
+        )

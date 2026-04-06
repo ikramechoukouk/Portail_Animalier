@@ -20,4 +20,8 @@ urlpatterns = [
     #  VENDEUR CRUD - CATÉGORIES
     path('admin/categories/', views.CategorieListCreateView.as_view(), name='admin-categories'),
     path('admin/categories/<int:pk>/', views.CategorieDetailView.as_view(), name='admin-categorie-detail'),
+
+     #  COMMANDES CLIENT
+    path('client/commandes/', views.CommandeListCreateView.as_view(), name='commande-list-create'),
+    path('client/commandes/<int:pk>/', views.CommandeDetailView.as_view(), name='commande-detail'),
 ]
