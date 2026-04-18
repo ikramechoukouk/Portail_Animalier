@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from rest_framework import serializers
-from .models import AnimalType, Categorie, Produit,Commande,LigneCommande
+from .models import AnimalType, Categorie, ProductLike, Produit,Commande,LigneCommande,ProductComment,ProductFavorite
 
 # ANIMAL TYPES
 class AnimalTypeSerializer(serializers.ModelSerializer):
@@ -50,10 +50,13 @@ class LigneCommandeSerializer(serializers.ModelSerializer):
         fields = ['produit', 'quantite']
 class CommandeCreateSerializer(serializers.ModelSerializer):
     lignes = LigneCommandeSerializer(many=True)
+    id        = serializers.IntegerField(read_only=True)
+    total_ht  = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     
     class Meta:
-        model = Commande
-        fields = ['lignes', 'adresse_livraison', 'numero_telephone']
+        model  = Commande
+        fields = ['id', 'lignes', 'adresse_livraison', 'numero_telephone', 'total_ht']
+        read_only_fields = ['id', 'total_ht']
     
     def create(self, validated_data):
         lignes_data = validated_data.pop('lignes')
@@ -86,6 +89,26 @@ class CommandeListSerializer(serializers.ModelSerializer):
     
     def get_nb_produits(self, obj):
         return sum(ligne.quantite for ligne in obj.lignes.all())
+class CommandeStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = Commande
+        fields = ['statut']
+
+class CommandeAdminSerializer(serializers.ModelSerializer):
+    client_nom = serializers.SerializerMethodField()
+    nb_produits = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Commande
+        fields = ['id', 'client_nom', 'date_creation', 'statut', 'nb_produits', 'total_ht', 'adresse_livraison', 'numero_telephone']
+
+    def get_client_nom(self, obj):
+        nom = f"{obj.client.first_name} {obj.client.last_name}".strip()
+        return nom if nom else obj.client.username
+
+    def get_nb_produits(self, obj):
+        return sum(ligne.quantite for ligne in obj.lignes.all())
+    
 class CommandeUpdateSerializer(serializers.ModelSerializer):
     lignes = LigneCommandeSerializer(many=True)
     
@@ -120,3 +143,22 @@ class CommandeUpdateSerializer(serializers.ModelSerializer):
         
         instance.save()
         return instance
+class ProductCommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductComment
+        fields = '__all__'
+        read_only_fields = ('user', 'created_at', 'product')
+
+
+class ProductLikeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductLike
+        fields = '__all__'
+        read_only_fields = ('user', 'created_at', 'product')
+
+
+class ProductFavoriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductFavorite
+        fields = '__all__'
+        read_only_fields = ('user', 'created_at', 'product')

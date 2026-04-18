@@ -7,7 +7,7 @@ urlpatterns = [
     path('categories/', views.CategorieListView.as_view(), name='categories'),
     path('categories/<int:animal_id>/', views.CategorieByAnimalView.as_view(), name='categories-by-animal'),
     path('catalogue/', views.ProduitCatalogueView.as_view(), name='catalogue'),
-    
+    path('detail/<int:pk>/', views.ProduitPublicDetailView.as_view(), name='product-detail'),
     #  VENDEUR CRUD - PRODUITS
     path('admin/products/', views.ProduitListCreateView.as_view(), name='admin-products'),
     path('admin/products/<int:pk>/', views.ProduitDetailView.as_view(), name='admin-product-detail'),
@@ -24,4 +24,9 @@ urlpatterns = [
      #  COMMANDES CLIENT
     path('client/commandes/', views.CommandeListCreateView.as_view(), name='commande-list-create'),
     path('client/commandes/<int:pk>/', views.CommandeDetailView.as_view(), name='commande-detail'),
+
+    #  INTERACTIONS - COMMENTAIRES, LIKES, FAVORIS
+    path('<int:pk>/comments/', views.ProductCommentListCreateView.as_view(), name='product-comments'),
+    path('<int:pk>/like/', views.ProductLikeToggleView.as_view(), name='product-like'),
+    path('<int:pk>/favorite/', views.ProductFavoriteToggleView.as_view(), name='product-favorite'),
 ]
