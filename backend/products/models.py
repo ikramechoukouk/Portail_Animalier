@@ -79,3 +79,30 @@ class LigneCommande(models.Model):
 
     def __str__(self):
         return f"{self.quantite}x {self.produit.nom}"
+    
+class ProductComment(models.Model):
+    product = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name='comments')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='product_comments')
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Comment by {self.user} on {self.product}'
+
+
+class ProductLike(models.Model):
+    product = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name='likes')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='product_likes')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('product', 'user')
+
+
+class ProductFavorite(models.Model):
+    product = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name='favorites')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='product_favorites')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('product', 'user')
