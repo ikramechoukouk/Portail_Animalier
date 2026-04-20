@@ -29,4 +29,7 @@ urlpatterns = [
     path('<int:pk>/comments/', views.ProductCommentListCreateView.as_view(), name='product-comments'),
     path('<int:pk>/like/', views.ProductLikeToggleView.as_view(), name='product-like'),
     path('<int:pk>/favorite/', views.ProductFavoriteToggleView.as_view(), name='product-favorite'),
+
+    path("stripe/create-session/", views.StripeCheckoutSessionView.as_view(), name="stripe-create-session"),
+    path("stripe/webhook/", views.stripe_webhook, name="stripe-webhook"),
 ]

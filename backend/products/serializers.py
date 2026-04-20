@@ -29,15 +29,27 @@ class CategorieCreateSerializer(serializers.ModelSerializer):
 
 # PRODUITS
 class ProduitDetailSerializer(serializers.ModelSerializer):
-    categorie = CategorieSerializer(read_only=True)
+    categorie   = CategorieSerializer(read_only=True)
+    likes_count = serializers.SerializerMethodField()
+    user_liked  = serializers.SerializerMethodField()
+
     class Meta:
-        model = Produit
-        fields = '__all__'
+        model  = Produit
+        fields = '_all_'
+
+    def get_likes_count(self, obj):
+        return obj.likes.count()
+
+    def get_user_liked(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.likes.filter(user=request.user).exists()
+        return False
 
 class ProduitCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Produit
-        fields = '__all__'
+        fields = '_all_'
         extra_kwargs = {
             'image': {'required': False},
         }
@@ -143,22 +155,33 @@ class CommandeUpdateSerializer(serializers.ModelSerializer):
         
         instance.save()
         return instance
-class ProductCommentSerializer(serializers.ModelSerializer):
+class ProductCommentReplySerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+
     class Meta:
         model = ProductComment
-        fields = '__all__'
-        read_only_fields = ('user', 'created_at', 'product')
+        fields = ['id', 'user', 'username', 'content', 'created_at']
+        read_only_fields = ('user', 'created_at', 'username')
+
+class ProductCommentSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+    replies  = ProductCommentReplySerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ProductComment
+        fields = ['id', 'product', 'user', 'username', 'content', 'created_at', 'parent', 'replies']
+        read_only_fields = ('user', 'created_at', 'product', 'username')
 
 
 class ProductLikeSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductLike
-        fields = '__all__'
+        fields = '_all_'
         read_only_fields = ('user', 'created_at', 'product')
 
 
 class ProductFavoriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductFavorite
-        fields = '__all__'
+        fields = '_all_'
         read_only_fields = ('user', 'created_at', 'product')

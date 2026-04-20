@@ -42,7 +42,8 @@ class Produit(models.Model):
     def __str__(self):
         return self.nom
 
-# ✅ COMMANDE CORRIGÉE (SEUL CHANGEMENT)
+
+# ✅ TON COMMANDE MODIFIÉ (SEUL CHANGEMENT)
 class Commande(models.Model):
     STATUT_CHOICES = [
         ('EN_ATTENTE', 'En attente'),
@@ -53,21 +54,44 @@ class Commande(models.Model):
         ('ANNULEE', 'Annulée'),
     ]
 
-    # ✅ FIX : get_user_model() au lieu de 'auth.User'
+    client = models.ForeignKey(User, on_delete=models.CASCADE, related_name='commandes')
+    date_creation = models.DateTimeField(auto_now_add=True)
+    statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='EN_ATTENTE')
+    total_ht = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    numero_telephone = models.CharField(max_length=20, blank=True)
+    adresse_livraison = models.TextField()
+
+    stripe_session_id = models.CharField(max_length=255, blank=True, null=True)
+    stripe_payment_intent = models.CharField(max_length=255, blank=True, null=True)
+
+    class Meta:
+        ordering = ['-date_creation']
+    STATUT_CHOICES = [
+        ('EN_ATTENTE', 'En attente'),
+        ('PAIEMENT_CONFIRME', '✅ Payé'),
+        ('EN_PREPARATION', 'En préparation'),
+        ('EXPEDIEE', 'Expédiée'),
+        ('LIVREE', 'Livrée'),
+        ('ANNULEE', 'Annulée'),
+    ]
+
     client = models.ForeignKey(User, on_delete=models.CASCADE, related_name='commandes')
     date_creation = models.DateTimeField(auto_now_add=True)
     statut = models.CharField(max_length=20, choices=STATUT_CHOICES, default='EN_ATTENTE')
     total_ht = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     numero_telephone = models.CharField(max_length=20, blank=True) 
     adresse_livraison = models.TextField()
+    
+    #  NOUVEAU : PAIEMENT SPS SANDBOX 
+    sps_transaction_id = models.CharField(max_length=100, blank=True)
+    paiement_statut = models.CharField(max_length=20, default='PENDING')  # PENDING/SUCCESS/FAILED
 
     class Meta:
         ordering = ['-date_creation']
 
     def __str__(self):
-        return f"Cmd #{self.id}"
-
-# ✅ LIGNE COMMANDE CORRIGÉE
+        return f"Cmd #{self.id} | {self.statut}"
+# LIGNE COMMANDE CORRIGÉE
 class LigneCommande(models.Model):
     commande = models.ForeignKey(Commande, on_delete=models.CASCADE, related_name='lignes')
     produit = models.ForeignKey(Produit, on_delete=models.PROTECT)
@@ -85,7 +109,7 @@ class ProductComment(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='product_comments')
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-
+    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='replies')
     def __str__(self):
         return f'Comment by {self.user} on {self.product}'
 
