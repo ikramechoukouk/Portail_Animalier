@@ -1,0 +1,382 @@
+<app-navbar *ngIf="!authSvc.isLoggedIn()"></app-navbar>
+
+<div class="shop-page">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════════════════════════ -->
+  <section class="shop-hero">
+    <div class="hero-inner">
+      <nav class="breadcrumb">
+        <a routerLink="/account/dashboard">Accueil</a>
+        <span class="bc-sep"><i class="fas fa-chevron-right"></i></span>
+        <span>Catalogue</span>
+      </nav>
+      <h1 class="hero-title">Notre Catalogue</h1>
+      <p class="hero-sub">
+        <ng-container *ngIf="!loading()">
+          {{ filteredProducts().length }} produit{{ filteredProducts().length > 1 ? 's' : '' }} disponible{{ filteredProducts().length > 1 ? 's' : '' }}
+        </ng-container>
+        <ng-container *ngIf="loading()">Chargement du catalogue…</ng-container>
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       BANNIÈRE PROMO ACTIVE
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="promo-banner" *ngIf="activePromo()">
+    <i class="fas fa-tag promo-banner-icon"></i>
+    <div class="promo-banner-text">
+      <strong>{{ activePromo()!.titre }}</strong>
+      <span *ngIf="activePromo()!.remise_pct"> — {{ activePromo()!.remise_pct }}% de remise</span>
+      · Code&nbsp;<span class="promo-banner-code">{{ activePromo()!.code }}</span>
+      sera appliqué automatiquement à la commande
+    </div>
+    <button type="button" class="promo-banner-close" (click)="dismissPromo()" title="Retirer">
+      <i class="fas fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FILTER BAR
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="filter-bar-wrap">
+    <div class="filter-bar">
+
+      <!-- Search -->
+      <div class="filter-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Rechercher un produit, une marque…"
+               [value]="searchQuery()" (input)="onSearch($event)" />
+        <button type="button" *ngIf="searchQuery()" class="search-clear" title="Effacer" (click)="searchQuery.set(''); currentPage.set(1)">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Animal type pills -->
+      <div class="filter-pills">
+        <button type="button"
+                *ngFor="let at of animalTypes()"
+                class="pill"
+                [class.active]="animalType() === at"
+                (click)="animalType.set(at); currentPage.set(1)">
+          {{ at }}
+        </button>
+        <button type="button" class="pill pill-promo" [class.active]="promoOnly()"
+                (click)="promoOnly.set(!promoOnly()); currentPage.set(1)">
+          🏷️ En promotion
+        </button>
+      </div>
+
+      <!-- Price range -->
+      <div class="filter-price">
+        <input type="number" placeholder="Min TND" min="0"
+               [value]="priceMin() ?? ''" (change)="onPriceMin($event)" />
+        <span>–</span>
+        <input type="number" placeholder="Max TND" min="0"
+               [value]="priceMax() ?? ''" (change)="onPriceMax($event)" />
+      </div>
+
+      <!-- Stock toggle -->
+      <label class="filter-stock">
+        <input type="checkbox" [checked]="stockOnly()" (change)="toggleStockOnly()" />
+        En stock
+      </label>
+
+      <!-- Reset -->
+      <button *ngIf="hasFilters()" class="filter-reset" (click)="clearFilters()">
+        <i class="fas fa-times-circle"></i> Réinitialiser
+      </button>
+
+    </div>
+  </div>
+
+  <div class="shop-container">
+    <div class="shop-layout">
+
+      <!-- ─── PRODUCTS MAIN ─────────────────────────────────────── -->
+      <main class="products-main">
+
+        <!-- Top bar -->
+        <div class="top-bar">
+          <span class="results-count">
+            <strong>{{ filteredProducts().length }}</strong>
+            résultat{{ filteredProducts().length > 1 ? 's' : '' }}
+          </span>
+          <div class="top-bar-right">
+            <select class="sort-select" (change)="setSort($event)">
+              <option value="default">Trier par défaut</option>
+              <option value="price-asc">Prix croissant</option>
+              <option value="price-desc">Prix décroissant</option>
+              <option value="name-asc">Nom A→Z</option>
+              <option value="newest">Plus récents</option>
+            </select>
+            <div class="view-btns">
+              <button
+                class="view-btn"
+                [class.active]="viewMode() === 'grid3'"
+                (click)="viewMode.set('grid3')"
+                title="Grille 3 colonnes"
+              ><i class="fas fa-th-large"></i></button>
+              <button
+                class="view-btn"
+                [class.active]="viewMode() === 'grid4'"
+                (click)="viewMode.set('grid4')"
+                title="Grille 4 colonnes"
+              ><i class="fas fa-th"></i></button>
+              <button
+                class="view-btn"
+                [class.active]="viewMode() === 'list'"
+                (click)="viewMode.set('list')"
+                title="Vue liste"
+              ><i class="fas fa-list"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-state" *ngIf="loading()">
+          <div class="spinner"></div>
+          <p>Chargement du catalogue…</p>
+        </div>
+
+        <!-- Error -->
+        <div class="error-state" *ngIf="error() && !loading()">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>{{ error() }}</p>
+          <button class="btn-retry" (click)="ngOnInit()">Réessayer</button>
+        </div>
+
+        <!-- Products grid -->
+        <ng-container *ngIf="!loading() && !error()">
+          <div class="products-grid" [ngClass]="viewMode()">
+
+            <!-- Empty state -->
+            <div class="empty-state" *ngIf="paginated().length === 0">
+              <i class="fas fa-search"></i>
+              <p>Aucun produit disponible pour le moment.</p>
+            </div>
+
+            <!-- Product cards -->
+            <div class="product-card" *ngFor="let p of paginated()">
+
+              <!-- Image zone -->
+              <div class="card-img">
+                <img
+                  *ngIf="imageUrl(p)"
+                  [src]="imageUrl(p)"
+                  [alt]="p.nom"
+                  class="card-photo"
+                />
+                <div class="card-no-img" *ngIf="!imageUrl(p)">
+                  <i class="fas fa-image"></i>
+                </div>
+
+                <!-- Badge promo top-left (prioritaire sur animal) -->
+                <span *ngIf="p.promo_info" class="badge-promo">
+                  {{ p.promo_info.badge }}
+                </span>
+                <span *ngIf="!p.promo_info" class="badge-animal">
+                  {{ p.categorie?.animal_type?.emoji }}
+                  {{ p.categorie?.animal_type?.nom }}
+                </span>
+
+                <!-- Badge stock bottom-right -->
+                <span class="badge-stock" [ngClass]="stockClass(p.stock)">
+                  {{ stockLabel(p.stock) }}
+                </span>
+
+                <!-- Favori — toujours visible top-right -->
+                <button type="button" class="fav-icon-top"
+                  [class.fav-active]="isFavorite(p.id)"
+                  [title]="isFavorite(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  [attr.aria-label]="isFavorite(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  (click)="toggleFavorite(p); $event.stopPropagation()">
+                  <i class="fas fa-heart"></i>
+                </button>
+
+                <!-- Hover overlay (eye only) -->
+                <div class="card-overlay">
+                  <a [routerLink]="'/shop/product/' + p.id" class="overlay-btn" title="Voir le produit">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Card body -->
+              <div class="card-body">
+                <span class="card-brand">{{ p.marque }}</span>
+                <h3 class="card-name">{{ p.nom }}</h3>
+
+                <!-- Description visible en mode list seulement -->
+                <p class="card-desc" *ngIf="viewMode() === 'list'">
+                  {{ p.description | slice:0:120 }}{{ (p.description?.length || 0) > 120 ? '…' : '' }}
+                </p>
+
+                <div class="card-meta" *ngIf="p.poids">
+                  <i class="fas fa-weight-hanging"></i> {{ p.poids }}
+                </div>
+
+                <!-- Prix normal -->
+                <div class="price-row" *ngIf="!p.promo_info">
+                  <span class="card-price">{{ p.prix | number:'1.2-2' }} TND</span>
+                </div>
+                <!-- Prix promotionnel -->
+                <div class="price-row price-promo-row" *ngIf="p.promo_info">
+                  <span class="card-price-original">{{ p.prix | number:'1.2-2' }} TND</span>
+                  <span class="card-price-promo">{{ p.promo_info.prix_promo | number:'1.2-2' }} TND</span>
+                  <span class="card-saving">−{{ p.promo_info.remise | number:'1.2-2' }} DT</span>
+                </div>
+
+                <div class="card-actions">
+                  <a
+                    [routerLink]="'/shop/product/' + p.id"
+                    class="btn-detail"
+                  >
+                    <i class="fas fa-info-circle"></i> Détails
+                  </a>
+
+                  <button
+                    class="btn-cart"
+                    [class.in-cart]="inCart(p.id)"
+                    [disabled]="p.stock === 0"
+                    (click)="addToCart(p)"
+                  >
+                    <i
+                      class="fas"
+                      [ngClass]="inCart(p.id) ? 'fa-check' : 'fa-shopping-cart'"
+                    ></i>
+                    {{ inCart(p.id) ? 'Dans le panier' : (p.stock === 0 ? 'Épuisé' : 'Ajouter') }}
+                  </button>
+                </div>
+              </div>
+
+            </div>
+            <!-- /product-card -->
+
+          </div>
+          <!-- /products-grid -->
+
+          <!-- Pagination -->
+          <nav class="pagination" *ngIf="totalPages() > 1">
+            <button
+              class="page-btn page-arrow"
+              [disabled]="currentPage() === 1"
+              (click)="setPage(currentPage() - 1)"
+            ><i class="fas fa-chevron-left"></i></button>
+
+            <ng-container *ngFor="let pg of pages()">
+              <span class="page-ellipsis" *ngIf="pg === '…'">…</span>
+              <button
+                class="page-btn"
+                *ngIf="pg !== '…'"
+                (click)="setPage(pg)"
+                [class.active]="pg === currentPage()"
+              >{{ pg }}</button>
+            </ng-container>
+
+            <button
+              class="page-btn page-arrow"
+              [disabled]="currentPage() === totalPages()"
+              (click)="setPage(currentPage() + 1)"
+            ><i class="fas fa-chevron-right"></i></button>
+          </nav>
+
+        </ng-container>
+        <!-- /products section -->
+
+      </main>
+      <!-- /products-main -->
+
+    </div>
+    <!-- /shop-layout -->
+  </div>
+  <!-- /shop-container -->
+
+  <!-- ═══════════════════════════════════════════════════════════
+       CART OVERLAY + PANEL
+  ════════════════════════════════════════════════════════════════ -->
+  <div
+    class="cart-overlay"
+    [class.visible]="cartOpen()"
+    (click)="cartOpen.set(false)"
+  ></div>
+
+  <div class="cart-panel" [class.open]="cartOpen()">
+    <div class="cart-header">
+      <h2><i class="fas fa-shopping-cart"></i> Mon Panier</h2>
+      <button class="cart-close" (click)="cartOpen.set(false)">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="cart-body">
+      <div class="cart-empty" *ngIf="cart().length === 0">
+        <i class="fas fa-shopping-bag"></i>
+        <p>Votre panier est vide</p>
+      </div>
+
+      <div class="cart-items" *ngIf="cart().length > 0">
+        <div class="cart-item" *ngFor="let item of cart()">
+          <div class="ci-img">
+            <img
+              *ngIf="imageUrl(item.produit)"
+              [src]="imageUrl(item.produit)"
+              [alt]="item.produit.nom"
+            />
+            <i class="fas fa-image" *ngIf="!imageUrl(item.produit)"></i>
+          </div>
+          <div class="ci-info">
+            <p class="ci-name">{{ item.produit.nom }}</p>
+            <p class="ci-price">{{ item.produit.prix | number:'1.2-2' }} TND</p>
+            <div class="ci-qty">
+              <button (click)="changeQty(item.produit.id, -1, item.produit.stock)">
+                <i class="fas fa-minus"></i>
+              </button>
+              <span>{{ item.qty }}</span>
+              <button (click)="changeQty(item.produit.id, 1, item.produit.stock)">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+          </div>
+          <button class="ci-remove" (click)="removeFromCart(item.produit.id)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-footer" *ngIf="cart().length > 0">
+      <div class="cart-total-row">
+        <span>Total</span>
+        <span class="cart-total-amount">{{ cartTotal() | number:'1.2-2' }} TND</span>
+      </div>
+      <button class="btn-commander" (click)="goToCheckout()">
+        <i class="fas fa-credit-card"></i> Commander
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FLOATING CART BUTTON
+  ════════════════════════════════════════════════════════════════ -->
+  <button
+    class="floating-cart-btn"
+    (click)="toggleCart()"
+    title="Voir le panier"
+  >
+    <i class="fas fa-shopping-cart"></i>
+    <span class="cart-badge" *ngIf="cartCount() > 0">{{ cartCount() }}</span>
+  </button>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOAST
+  ════════════════════════════════════════════════════════════════ -->
+  <div class="toast-notif" [class.visible]="toastMsg() !== null">
+    <i class="fas fa-check-circle"></i>
+    {{ toastMsg() }}
+  </div>
+
+</div>
+<!-- /shop-page -->

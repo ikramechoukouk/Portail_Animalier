@@ -1,0 +1,72 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1><i class="fa-solid fa-paw"></i> Types d'Animaux</h1>
+      <p>{{ types().length }} type(s)</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="fa-solid fa-plus"></i> Ajouter
+    </button>
+  </div>
+
+  <div class="types-grid">
+    @for (t of types(); track t.id) {
+      <div class="type-card">
+        <span class="type-emoji"><i class="fas fa-paw"></i></span>
+        <h3>{{ t.nom }}</h3>
+        <div class="type-actions">
+          <button class="btn-edit" (click)="openModal(t)">
+            <i class="fa-solid fa-pen"></i> Modifier
+          </button>
+          <button class="btn-delete" (click)="delete(t)">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>
+          <i class="fa-solid fa-{{ editing() ? 'pen-to-square' : 'circle-plus' }}"></i>
+          {{ editing() ? 'Modifier' : 'Nouveau type' }}
+        </h2>
+        <button (click)="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <div class="form-row">
+          <div class="field">
+            <label><i class="fa-solid fa-face-smile"></i> Emoji</label>
+            <input formControlName="emoji" placeholder="🐶" maxlength="5" style="font-size:1.5rem;text-align:center;" />
+          </div>
+          <div class="field" style="flex:2">
+            <label><i class="fa-solid fa-tag"></i> Nom *</label>
+            <input formControlName="nom" placeholder="Ex: Chien, Chat..." />
+          </div>
+        </div>
+        @if (errorMsg()) {
+          <div class="alert-error">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ errorMsg() }}
+          </div>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">
+            <i class="fa-solid fa-xmark"></i> Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              <i class="fa-solid fa-spinner fa-spin"></i> Enregistrement...
+            } @else {
+              <i class="fa-solid fa-{{ editing() ? 'floppy-disk' : 'plus' }}"></i>
+              {{ editing() ? 'Modifier' : 'Créer' }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,125 @@
+<!-- LOADING -->
+<div class="loy-loading" *ngIf="loading()">
+  <div class="spinner"></div>
+  <p>Chargement de vos points…</p>
+</div>
+
+<!-- ERROR -->
+<div class="loy-error" *ngIf="error()">
+  <i class="fas fa-triangle-exclamation"></i> {{ error() }}
+</div>
+
+<div class="loy-page" *ngIf="!loading() && !error() && data() as d">
+
+  <!-- ══ HERO ══ -->
+  <div class="hero-card">
+
+    <div class="orb-wrap">
+      <div class="orb" [style.border-color]="tierColor(d.tier)">
+        <span class="orb-value">{{ d.points | number }}</span>
+        <span class="orb-label">points</span>
+      </div>
+    </div>
+
+    <div class="hero-info">
+      <div class="tier-badge-hero" [style.color]="tierColor(d.tier)">
+        <i class="fas {{ d.tier_meta.icon }}"></i>
+        {{ d.tier_meta.label }}
+      </div>
+      <h1 class="hero-title">Votre solde fidélité</h1>
+      <p class="hero-sub" *ngIf="d.next_tier_meta">
+        Encore <strong>{{ d.pts_to_next }} pts</strong> pour atteindre
+        <span [style.color]="tierColor(d.next_tier_meta.code)">{{ d.next_tier_meta.label }}</span>
+        et bénéficier de <strong>{{ d.next_tier_meta.discount }}% de remise</strong>
+      </p>
+      <p class="hero-sub max" *ngIf="!d.next_tier_meta">
+        <i class="fas fa-crown"></i> Niveau maximum atteint — {{ d.tier_meta.discount }}% de remise sur tous vos achats
+      </p>
+
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill"
+               [style.width.%]="d.progress_pct"
+               [style.background]="tierColor(d.tier)"></div>
+        </div>
+        <div class="progress-labels" *ngIf="d.next_tier_meta">
+          <span>{{ d.tier_meta.label }} ({{ d.tier_meta.min }})</span>
+          <span>{{ d.next_tier_meta.label }} ({{ d.next_tier_meta.min }})</span>
+        </div>
+      </div>
+
+      <div class="earned-chip">
+        <i class="fas fa-chart-line"></i>
+        {{ d.total_earned | number }} points cumulés au total
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ UTILISATION ══ -->
+  <div class="usage-banner">
+    <i class="fas fa-bolt usage-icon"></i>
+    <div class="usage-text">
+      <strong>Comment utiliser vos points ?</strong>
+      Lors de votre prochaine commande, choisissez combien de points utiliser pour obtenir une remise immédiate.
+      <span class="usage-rate">10 pts = 1 DT de remise</span>
+    </div>
+    <div class="usage-value">
+      <span class="usage-val-num">{{ d.points | number }}</span>
+      <span class="usage-val-label">pts = {{ (d.points / 10) | number:'1.2-2' }} DT</span>
+    </div>
+  </div>
+
+  <!-- ══ PALIERS ══ -->
+  <section class="section">
+    <h2 class="section-title"><i class="fas fa-layer-group"></i> Paliers de fidélité</h2>
+    <div class="tiers-grid">
+      <div class="tier-card" *ngFor="let t of d.all_tiers"
+           [class.current]="t.current"
+           [style.--tc]="tierColor(t.code)">
+        <div class="tc-header">
+          <i class="fas {{ t.icon }} tc-icon"></i>
+          <span class="tc-name">{{ t.label }}</span>
+          <span class="tc-current-tag" *ngIf="t.current">Votre niveau</span>
+        </div>
+        <div class="tc-range">
+          {{ t.min | number }}{{ t.max ? ' – ' + (t.max | number) : '+' }} pts
+        </div>
+        <div class="tc-perk">
+          <i class="fas fa-percent"></i> {{ t.discount }}% de remise
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HISTORIQUE ══ -->
+  <section class="section">
+    <h2 class="section-title"><i class="fas fa-clock-rotate-left"></i> Historique des points</h2>
+
+    <div class="history-empty" *ngIf="d.transactions.length === 0">
+      <i class="fas fa-inbox"></i>
+      <p>Aucune transaction pour l'instant.<br>Passez votre première commande pour gagner des points !</p>
+    </div>
+
+    <div class="history-table" *ngIf="d.transactions.length > 0">
+      <div class="hist-head">
+        <span>Date</span>
+        <span>Description</span>
+        <span>Points</span>
+        <span>Type</span>
+      </div>
+      <div class="hist-row" *ngFor="let tx of d.transactions">
+        <span class="hist-date">{{ formatDate(tx.created_at) }}</span>
+        <span class="hist-desc">{{ tx.description }}</span>
+        <span class="hist-pts" [class.earned]="tx.points > 0" [class.spent]="tx.points < 0">
+          {{ tx.points > 0 ? '+' : '' }}{{ tx.points | number }}
+        </span>
+        <span class="hist-type" [class.type-earned]="tx.type === 'EARNED'" [class.type-redeemed]="tx.type === 'REDEEMED'">
+          <i class="fas" [class.fa-arrow-up]="tx.type === 'EARNED'" [class.fa-arrow-down]="tx.type === 'REDEEMED'" [class.fa-star]="tx.type === 'BONUS'"></i>
+          {{ tx.type === 'EARNED' ? 'Gagné' : tx.type === 'REDEEMED' ? 'Utilisé' : 'Bonus' }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+</div>

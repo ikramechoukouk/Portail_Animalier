@@ -26,6 +26,8 @@ urlpatterns = [
     path('api/users/', include('users.urls')),
     path('api/products/', include('products.urls')),
     path('api/adoption/', include('adoption.urls')),
-
-
+    path('api/chatbot/', include('chatbot.urls')),
+    path('api/loyalty/', include('loyalty.urls')),
+    path('api/promotions/', include('promotions.urls')),
+    path('api/reviews/',   include('reviews.urls')),
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

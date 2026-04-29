@@ -1,0 +1,55 @@
+<div class="admin-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fas fa-paw"></i>
+        </div>
+        <span class="brand-name">PetWorld</span>
+      </div>
+    </div>
+
+    <!-- User card -->
+    <div class="user-card">
+      <div class="avatar">
+        <div class="avatar-icon"><i class="fas fa-user-shield"></i></div>
+        <span class="status-dot"></span>
+      </div>
+      <div class="user-info">
+        <p class="user-name">{{ adminName }}</p>
+        <span class="role-badge">
+          <i class="fas fa-shield-halved"></i> Responsable
+        </span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-label">Espace Admin</span>
+        <a *ngFor="let item of menuItems"
+           [routerLink]="item.path"
+           routerLinkActive="active"
+           class="nav-item">
+          <span class="nav-icon"><i class="fas {{ item.icon }}"></i></span>
+          <span class="nav-text">{{ item.label }}</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">
+        <i class="fas fa-right-from-bracket"></i>
+        <span>Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

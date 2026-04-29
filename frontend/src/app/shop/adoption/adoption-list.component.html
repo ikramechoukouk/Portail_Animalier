@@ -1,0 +1,193 @@
+<app-navbar *ngIf="!isLoggedIn()"></app-navbar>
+
+<section class="adoption-page">
+  <div class="adoption-hero">
+    <div class="hero-inner">
+      <span class="hero-tag"><i class="fas fa-heart"></i> Adoption</span>
+      <h1>Trouvez votre compagnon idéal</h1>
+  
+    </div>
+  </div>
+
+  <div class="adoption-container">
+    <!-- Filters -->
+    <div class="filters-bar">
+      <div class="search-wrap">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="text" placeholder="Rechercher par nom, espèce…"
+               [ngModel]="search()" (ngModelChange)="search.set($event)" />
+      </div>
+      <div class="espece-filters">
+        <button [class.active]="filterEspece() === ''" (click)="filterEspece.set('')">Tous</button>
+        <button *ngFor="let e of especes()"
+                [class.active]="filterEspece() === e"
+                (click)="filterEspece.set(e)">{{ e }}</button>
+      </div>
+      <button type="button" class="btn-post-annonce" (click)="handlePostAnnonce()">
+        <i class="fas fa-plus"></i> Publier une annonce
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading()">
+      <div class="spinner"></div>
+      <p>Chargement des annonces…</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-state" *ngIf="error()">
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>{{ error() }}</p>
+    </div>
+
+    <!-- Grid -->
+    <div class="animals-grid" *ngIf="!loading() && !error()">
+      <div class="animal-card" *ngFor="let a of filtered" (click)="openDetail(a)">
+        <div class="card-photo">
+          <img *ngIf="photoUrl(a)" [src]="photoUrl(a)" [alt]="a.nom" [title]="a.nom" />
+          <div class="no-photo" *ngIf="!photoUrl(a)">🐾</div>
+          <span class="espece-badge">{{ a.espece }}</span>
+        </div>
+        <div class="card-body">
+          <h3>{{ a.nom }}</h3>
+          <p class="card-desc">{{ a.description || 'Aucune description.' }}</p>
+          <div class="card-meta">
+            <span><i class="fas fa-phone"></i> {{ a.telephone }}</span>
+            <span class="card-date">{{ formatDate(a.created_at) }}</span>
+          </div>
+          <div class="card-actions">
+            <button class="like-btn" [class.liked]="isLiked(a.id)"
+                    (click)="$event.stopPropagation(); toggleLike(a)">
+              <i class="fas fa-heart"></i>
+              <span *ngIf="getLikes(a.id) > 0">{{ getLikes(a.id) }}</span>
+            </button>
+            <button class="detail-btn">
+              <i class="fas fa-eye"></i> Voir
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="filtered.length === 0">
+        <i class="fas fa-paw"></i>
+        <p>Aucune annonce trouvée.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Auth Required Dialog ── -->
+<div class="modal-overlay" *ngIf="showAuthDialog()" (click)="showAuthDialog.set(false)">
+  <div class="auth-dialog" (click)="$event.stopPropagation()">
+    <div class="auth-dialog-icon"><i class="fas fa-lock"></i></div>
+    <h2>Connexion requise</h2>
+    <p>Vous devez être connecté pour publier une annonce d'adoption.</p>
+    <div class="auth-dialog-actions">
+      <button type="button" class="auth-btn-login" (click)="goToLogin()">
+        <i class="fas fa-sign-in-alt"></i> Se connecter
+      </button>
+      <button type="button" class="auth-btn-cancel" (click)="showAuthDialog.set(false)">
+        Annuler
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Detail Modal ── -->
+<div class="modal-overlay" *ngIf="selected()" (click)="closeDetail()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <button type="button" class="modal-close" title="Fermer" (click)="closeDetail()"><i class="fas fa-times"></i></button>
+
+    <div class="modal-photo" *ngIf="photoUrl(selected()!)">
+      <img [src]="photoUrl(selected()!)" [alt]="selected()!.nom" [title]="selected()!.nom" />
+    </div>
+    <div class="modal-nophoto" *ngIf="!photoUrl(selected()!)">🐾</div>
+
+    <div class="modal-body">
+      <div class="modal-top">
+        <div>
+          <span class="modal-espece">{{ selected()!.espece }}</span>
+          <h2>{{ selected()!.nom }}</h2>
+        </div>
+        <button class="like-btn-lg" [class.liked]="isLiked(selected()!.id)"
+                (click)="toggleLike(selected()!)">
+          <i class="fas fa-heart"></i>
+          {{ getLikes(selected()!.id) > 0 ? getLikes(selected()!.id) + ' j\'aime' : 'Aimer' }}
+        </button>
+      </div>
+
+      <p class="modal-desc">{{ selected()!.description || 'Aucune description fournie.' }}</p>
+
+      <div class="modal-info-row">
+        <span><i class="fas fa-phone"></i> {{ selected()!.telephone }}</span>
+        <span><i class="fas fa-calendar"></i> {{ formatDate(selected()!.created_at) }}</span>
+      </div>
+
+      <!-- Comments -->
+      <div class="modal-comments">
+        <h3><i class="fas fa-comments"></i> Commentaires ({{ comments().length }})</h3>
+
+        <!-- Reply banner -->
+        <div class="reply-banner" *ngIf="replyingTo()">
+          <i class="fas fa-reply"></i> Réponse à <strong>{{ replyingTo()!.username }}</strong>
+          <button type="button" title="Annuler" class="cancel-reply-btn" (click)="cancelReply()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="comment-form" *ngIf="isLoggedIn()">
+          <textarea [ngModel]="newComment()" (ngModelChange)="newComment.set($event)"
+                    title="Zone de commentaire" placeholder="Votre commentaire…" rows="2"></textarea>
+          <button type="button" class="submit-btn" (click)="submitComment()"
+                  [disabled]="commentLoading() || !newComment().trim()">
+            <i class="fas fa-paper-plane"></i>
+            {{ commentLoading() ? 'Envoi…' : (replyingTo() ? 'Répondre' : 'Envoyer') }}
+          </button>
+        </div>
+        <div class="login-invite" *ngIf="!isLoggedIn()">
+          <i class="fas fa-lock"></i>
+          <a routerLink="/login">Connectez-vous</a> pour commenter.
+        </div>
+
+        <div class="comment-list">
+          <div class="comment-item" *ngFor="let c of comments()">
+            <div class="c-avatar"><i class="fas fa-user-circle"></i></div>
+            <div class="c-body">
+              <div class="c-header">
+                <span class="c-user">{{ c.username }}</span>
+                <span class="c-date">{{ formatDate(c.created_at) }}</span>
+              </div>
+              <p>{{ c.content }}</p>
+              <div class="c-actions">
+                <button type="button" class="c-reply-btn" (click)="startReply(c)" *ngIf="isLoggedIn()">
+                  <i class="fas fa-reply"></i> Répondre
+                </button>
+                <button type="button" class="c-toggle-btn"
+                        *ngIf="c.replies && c.replies.length > 0"
+                        (click)="toggleReplies(c.id)">
+                  <i class="fas" [class.fa-chevron-down]="!isExpanded(c.id)" [class.fa-chevron-up]="isExpanded(c.id)"></i>
+                  {{ isExpanded(c.id) ? 'Masquer' : 'Voir' }} {{ c.replies!.length }} réponse{{ c.replies!.length > 1 ? 's' : '' }}
+                </button>
+              </div>
+
+              <!-- Replies (collapsed by default) -->
+              <div class="replies-block" *ngIf="c.replies && c.replies.length > 0 && isExpanded(c.id)">
+                <div class="reply-row" *ngFor="let r of c.replies">
+                  <div class="r-avatar"><i class="fas fa-user"></i></div>
+                  <div class="r-body">
+                    <div class="r-header">
+                      <span class="r-user">{{ r.username }}</span>
+                      <span class="r-date">{{ formatDate(r.created_at) }}</span>
+                    </div>
+                    <p>{{ r.content }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="no-comments" *ngIf="comments().length === 0">
+            <i class="fas fa-comment-slash"></i> Aucun commentaire.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

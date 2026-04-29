@@ -1,0 +1,83 @@
+<section class="adopt-section py-24 bg-white">
+  <div class="container mx-auto px-6">
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <h2 class="text-4xl md:text-5xl font-serif font-bold bg-gradient-to-r from-gray-900 to-dark-charcoal bg-clip-text text-transparent mb-4">
+        Adoptez un Animal
+      </h2>
+  
+    </div>
+
+    <!-- Species filter pills -->
+    <div class="adopt-species-bar" *ngIf="species().length > 2">
+      <button type="button"
+              *ngFor="let sp of species()"
+              [class.active]="sp === activeSpecies()"
+              (click)="activeSpecies.set(sp)">
+        {{ sp }}
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading()" class="text-center py-10 text-gray-400">
+      <i class="fas fa-spinner fa-spin text-3xl"></i>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16" *ngIf="!loading()">
+      <div class="group" *ngFor="let animal of filteredAnimals()">
+        <a routerLink="/shop/adoption" class="block">
+          <div class="relative bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2">
+
+            <!-- Status Badge — orange -->
+            <div class="absolute top-4 left-4 z-10">
+              <span class="adopt-status-badge badge-disponible">
+                Disponible
+              </span>
+            </div>
+
+            <!-- Image -->
+            <div class="relative h-64 overflow-hidden rounded-t-3xl">
+              <img [src]="photoUrl(animal)" [alt]="animal.nom" [title]="animal.nom"
+                   class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                   loading="lazy" onerror="this.src='assets/adopt1.jpg'" />
+            </div>
+
+            <!-- Metadata -->
+            <div class="p-6 pt-4">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="font-serif text-xl font-bold text-gray-900">{{ animal.nom }}</h4>
+                <span class="adopt-espece-badge">
+                  {{ animal.espece }}
+                </span>
+              </div>
+              <p class="text-gray-500 font-medium mb-4 line-clamp-2">{{ animal.description || 'Animal cherche une famille aimante.' }}</p>
+              <div class="flex items-center space-x-2 text-sm text-gray-500">
+                <i class="fa-solid fa-phone text-purple-400"></i>
+                <span>{{ animal.telephone }}</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="filteredAnimals().length === 0" class="col-span-3 text-center py-12 text-gray-400">
+        <i class="fas fa-paw text-4xl mb-3 opacity-30 block"></i>
+        <p class="mb-4">Aucun animal ne correspond à vos critères.</p>
+        <button type="button" class="adopt-reset-btn" (click)="resetFilters()">
+          Réinitialiser les filtres
+        </button>
+      </div>
+    </div>
+
+    <!-- View All Button -->
+    <div class="text-center">
+      <a routerLink="/shop/adoption" class="btn-adoption">
+        <span>Voir toutes les annonces d'adoption</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,178 @@
+<div class="clients-page">
+
+  <!-- Header -->
+  <div class="cl-header">
+    <div>
+      <h1><i class="fa-solid fa-users"></i> Clients</h1>
+      <p>{{ totalClients() }} client(s) inscrits</p>
+    </div>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="cl-stats">
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+      <div>
+        <div class="stat-value">{{ totalClients() }}</div>
+        <div class="stat-label">Clients</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fa-solid fa-money-bill-wave"></i></div>
+      <div>
+        <div class="stat-value">{{ fmt(totalRevenue()) }} dt</div>
+        <div class="stat-label">Revenu total</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fa-solid fa-chart-line"></i></div>
+      <div>
+        <div class="stat-value">{{ fmt(avgBasket()) }} dt</div>
+        <div class="stat-label">Panier moyen</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon gold"><i class="fa-solid fa-trophy"></i></div>
+      <div>
+        <div class="stat-value">
+          {{ clients().length > 0 ? clients()[0].username : '—' }}
+        </div>
+        <div class="stat-label">Client le + fidèle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="cl-loading">
+      <i class="fa-solid fa-spinner fa-spin"></i> Chargement des clients…
+    </div>
+  } @else {
+    <div class="cl-body">
+
+      <!-- LEFT — liste -->
+      <div class="cl-list">
+
+        <!-- Recherche -->
+        <div class="cl-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
+                 placeholder="Rechercher un client…" />
+        </div>
+
+        @if (filtered().length === 0) {
+          <div class="cl-empty">
+            <i class="fa-solid fa-user-slash"></i>
+            <p>Aucun client trouvé</p>
+          </div>
+        }
+
+        @for (c of filtered(); track c.id; let i = $index) {
+          <div class="cl-row"
+               [class.active]="selected()?.id === c.id"
+               (click)="selectClient(c)">
+
+            <div class="cl-rank" [class]="rankClass(i)">{{ rankIcon(i) }}</div>
+
+            <div class="cl-avatar">{{ initials(c.username) }}</div>
+
+            <div class="cl-info">
+              <div class="cl-name">{{ c.username }}</div>
+              <div class="cl-meta">{{ c.email }}</div>
+              @if (c.phone) {
+                <div class="cl-meta"><i class="fa-solid fa-phone"></i> {{ c.phone }}</div>
+              }
+            </div>
+
+            <div class="cl-right">
+              <div class="cl-total">{{ c.nb_commandes }} commande(s)</div>
+              <div class="cl-cmds">{{ fmt(c.total_depenses) }} dt</div>
+            </div>
+
+          </div>
+        }
+      </div>
+
+      <!-- RIGHT — détail -->
+      <div class="cl-detail" [class.empty]="!selected() && !loadingDetail()">
+
+        @if (loadingDetail()) {
+          <div class="detail-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i> Chargement…
+          </div>
+        } @else if (!selected()) {
+          <div class="detail-placeholder">
+            <i class="fa-solid fa-arrow-left"></i>
+            <p>Sélectionnez un client pour voir ses détails</p>
+          </div>
+        } @else {
+          <div class="detail-content">
+
+            <!-- Client profile -->
+            <div class="detail-profile">
+              <div class="detail-avatar">{{ initials(selected()!.username) }}</div>
+              <div class="detail-identity">
+                <h2>{{ selected()!.username }}</h2>
+                <div class="detail-meta-row">
+                  <span><i class="fa-solid fa-envelope"></i> {{ selected()!.email }}</span>
+                  @if (selected()!.phone) {
+                    <span><i class="fa-solid fa-phone"></i> {{ selected()!.phone }}</span>
+                  }
+                  @if (selected()!.ville) {
+                    <span><i class="fa-solid fa-location-dot"></i> {{ selected()!.ville }}</span>
+                  }
+                  <span><i class="fa-solid fa-calendar-plus"></i> Inscrit le {{ selected()!.date_joined }}</span>
+                </div>
+              </div>
+              <div class="detail-spend">
+                <div class="spend-amount">{{ fmt(selected()!.total_depenses) }} dt</div>
+                <div class="spend-label">Total dépensé</div>
+              </div>
+            </div>
+
+            <!-- Commandes -->
+            <div class="detail-orders-header">
+              <h3><i class="fa-solid fa-bag-shopping"></i> Historique des commandes</h3>
+              <span class="orders-count">{{ selected()!.commandes.length }}</span>
+            </div>
+
+            @if (selected()!.commandes.length === 0) {
+              <div class="orders-empty">
+                <i class="fa-solid fa-box-open"></i>
+                <p>Aucune commande passée</p>
+              </div>
+            } @else {
+              <div class="orders-list">
+                @for (cmd of selected()!.commandes; track cmd.id) {
+                  <div class="order-card">
+                    <div class="order-top">
+                      <span class="order-id">#{{ cmd.id }}</span>
+                      <span class="order-date">{{ cmd.date }}</span>
+                      <span class="order-badge"
+                            [style.background]="statutColor(cmd.statut) + '1a'"
+                            [style.color]="statutColor(cmd.statut)"
+                            [style.border-color]="statutColor(cmd.statut) + '44'">
+                        {{ statutLabel(cmd.statut) }}
+                      </span>
+                      <span class="order-total">{{ fmt(cmd.total_ht) }} dt</span>
+                    </div>
+                    @if (cmd.produits.length > 0) {
+                      <div class="order-produits">
+                        @for (p of cmd.produits; track p) {
+                          <span class="produit-chip">{{ p }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+          </div>
+        }
+
+      </div>
+    </div>
+  }
+
+</div>

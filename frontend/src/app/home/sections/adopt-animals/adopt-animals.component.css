@@ -1,0 +1,213 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .adopt-section {
+    @apply relative py-24 bg-gradient-to-b from-white to-gray-50;
+  }
+
+  .adopt-section::before {
+    content: '';
+    @apply absolute top-0 left-0 right-0 h-[1px] opacity-50;
+    background: linear-gradient(to right, transparent, #D4AF37, transparent);
+  }
+}
+
+/* ── Filter Bar ── */
+.adopt-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid rgba(112, 37, 130, .1);
+  border-radius: 18px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.05);
+}
+
+.adopt-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f9fc;
+  border: 1.5px solid rgba(112, 37, 130, .15);
+  border-radius: 50px;
+  padding: 8px 16px;
+  flex: 1;
+  min-width: 200px;
+}
+.adopt-search i { color: #9FA3BC; font-size: 13px; }
+.adopt-search input {
+  border: none; background: transparent; outline: none;
+  font-size: 13.5px; color: #0D0F1A;
+  font-family: inherit; width: 100%;
+}
+.adopt-search input::placeholder { color: #b0b4c8; }
+
+.adopt-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 50px;
+  border: 1.5px solid rgba(220, 38, 38, .3);
+  background: rgba(220, 38, 38, .06);
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.adopt-reset-btn:hover {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
+
+/* ── Status badge — base ── */
+.adopt-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: .02em;
+}
+
+/* "Disponible" — orange */
+.adopt-status-badge.badge-disponible {
+  background: linear-gradient(135deg, #F97316, #fb923c);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(249, 115, 22, .35);
+}
+
+/* "Adopté" — moves gradient (purple → pink) */
+.adopt-status-badge.badge-adopte {
+  background: linear-gradient(135deg, #702582, #e91e8c);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(112, 37, 130, .4);
+}
+
+/* ── Adopted card dimming ── */
+.adopted-card {
+  opacity: 0.82;
+  filter: saturate(0.7);
+}
+.adopted-card:hover {
+  opacity: 1;
+  filter: saturate(1);
+}
+
+/* ── Adopted overlay shown on hover ── */
+.adopted-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(112, 37, 130, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity .25s;
+  border-radius: inherit;
+}
+.adopted-card:hover .adopted-overlay { opacity: 1; }
+
+.adopted-overlay-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+}
+.adopted-overlay-inner i {
+  font-size: 2.5rem;
+  animation: heartbeat .9s ease-in-out infinite;
+}
+.adopted-overlay-inner span {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.18); }
+}
+
+/* ── Espèce badge (card top-right) — moves ── */
+.adopt-espece-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #702582, #e91e8c);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(112, 37, 130, .25);
+}
+
+/* ── Species pills ── */
+.adopt-species-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.adopt-species-bar button {
+  padding: 8px 22px;
+  border-radius: 50px;
+  border: 2px solid rgba(112, 37, 130, .15);
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #5A5E78;
+  font-family: inherit;
+  transition: all .22s;
+}
+.adopt-species-bar button:hover {
+  background: rgba(112, 37, 130, .07);
+  border-color: rgba(112, 37, 130, .35);
+  color: #702582;
+}
+.adopt-species-bar button.active {
+  background: linear-gradient(135deg, #702582, #e91e8c);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(112, 37, 130, .3);
+}
+
+/* ── View All button ── */
+.btn-adoption {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid #702582;
+  padding: 14px 40px;
+  border-radius: 50px;
+  color: #702582;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  background: transparent;
+  transition: all 0.22s ease;
+}
+.btn-adoption:hover {
+  background: #702582;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(112, 37, 130, 0.25);
+}
+.btn-adoption i { transition: transform 0.2s; }
+.btn-adoption:hover i { transform: translateX(4px); }

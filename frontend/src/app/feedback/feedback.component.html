@@ -1,0 +1,143 @@
+<app-navbar></app-navbar>
+
+<div class="feedback-page">
+
+  <!-- ══════════ NON CONNECTÉ ══════════ -->
+  <div class="auth-required-page" *ngIf="!isLoggedIn()">
+    <div class="auth-required-card">
+      <div class="auth-lock-icon">
+        <i class="fas fa-lock"></i>
+      </div>
+      <h2>Connexion requise</h2>
+      <p>Vous devez être connecté à votre compte pour laisser un avis sur PetWorld.</p>
+      <div class="auth-actions">
+        <button type="button" class="btn-login-cta" (click)="goToLogin()">
+          <i class="fas fa-sign-in-alt"></i> Se connecter
+        </button>
+        <a routerLink="/register" class="btn-register-cta">
+          Pas encore de compte ? S'inscrire
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CONNECTÉ ══════════ -->
+  <ng-container *ngIf="isLoggedIn()">
+
+    <!-- Hero -->
+    <section class="fb-hero">
+      <div class="fb-hero-inner">
+        <span class="fb-eyebrow"><i class="fas fa-comment-dots"></i> Satisfaction client</span>
+        <h1 class="fb-title">Votre avis nous intéresse</h1>
+        <p class="fb-sub">Aidez-nous à améliorer PetWorld en partageant votre expérience</p>
+      </div>
+    </section>
+
+    <div class="fb-container">
+
+      <!-- Succès -->
+      <div class="fb-success" *ngIf="success()">
+        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+        <h2>Merci pour votre avis !</h2>
+        <p>Votre témoignage a bien été enregistré et sera publié après validation.</p>
+        <div class="success-actions">
+          <a routerLink="/" class="btn-home"><i class="fas fa-home"></i> Accueil</a>
+          <button type="button" class="btn-another" (click)="success.set(false)">
+            <i class="fas fa-plus"></i> Laisser un autre avis
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <div class="fb-card" *ngIf="!success()">
+
+        <div class="fb-card-header">
+          <i class="fas fa-pen-to-square"></i>
+          <h2>Formulaire de satisfaction</h2>
+        </div>
+
+        <form (ngSubmit)="submit()" class="fb-form">
+
+          <div class="fb-row">
+            <div class="fb-field">
+              <label for="nom">Nom <span class="required">*</span></label>
+              <input id="nom" type="text" [(ngModel)]="form.nom" name="nom"
+                     placeholder="Votre prénom et nom" maxlength="100" />
+            </div>
+            <div class="fb-field">
+              <label for="email">Email <span class="optional">(facultatif)</span></label>
+              <input id="email" type="email" [(ngModel)]="form.email" name="email"
+                     placeholder="votre@email.com" />
+            </div>
+          </div>
+
+          <div class="fb-field">
+            <label>Note <span class="required">*</span></label>
+            <div class="star-picker">
+              <button type="button"
+                      *ngFor="let i of [1,2,3,4,5]"
+                      class="star-btn"
+                      [class.filled]="starClass(i) === 'filled'"
+                      (mouseenter)="hoveredStar.set(i)"
+                      (mouseleave)="hoveredStar.set(0)"
+                      (click)="setNote(i)"
+                      [title]="starLabel(i)">
+                <i class="fas fa-star"></i>
+              </button>
+              <span class="star-label" *ngIf="hoveredStar() > 0">{{ starLabel(hoveredStar()) }}</span>
+              <span class="star-label" *ngIf="hoveredStar() === 0 && form.note > 0">{{ starLabel(form.note) }}</span>
+            </div>
+          </div>
+
+          <div class="fb-field">
+            <label for="commentaire">Commentaire <span class="required">*</span></label>
+            <textarea id="commentaire" [(ngModel)]="form.commentaire" name="commentaire"
+                      placeholder="Partagez votre expérience avec PetWorld…"
+                      rows="4" maxlength="1000"></textarea>
+            <span class="char-count">{{ form.commentaire.length }}/1000</span>
+          </div>
+
+          <div class="fb-field">
+            <label for="suggestion">Suggestion <span class="optional">(facultatif)</span></label>
+            <textarea id="suggestion" [(ngModel)]="form.suggestion" name="suggestion"
+                      placeholder="Une idée pour améliorer nos services ?"
+                      rows="3" maxlength="500"></textarea>
+          </div>
+
+          <div class="fb-error" *ngIf="error()">
+            <i class="fas fa-exclamation-circle"></i> {{ error() }}
+          </div>
+
+          <button type="submit" class="btn-submit" [disabled]="loading()">
+            <span *ngIf="!loading()"><i class="fas fa-paper-plane"></i> Envoyer mon avis</span>
+            <span *ngIf="loading()"><i class="fas fa-spinner fa-spin"></i> Envoi en cours…</span>
+          </button>
+
+        </form>
+      </div>
+
+      <div class="fb-info-cards" *ngIf="!success()">
+        <div class="fb-info-card">
+          <i class="fas fa-shield-alt"></i>
+          <h4>Confidentiel</h4>
+          <p>Votre email ne sera jamais affiché publiquement.</p>
+        </div>
+        <div class="fb-info-card">
+          <i class="fas fa-eye"></i>
+          <h4>Modéré</h4>
+          <p>Chaque avis est validé avant publication sur le site.</p>
+        </div>
+        <div class="fb-info-card">
+          <i class="fas fa-heart"></i>
+          <h4>Valorisé</h4>
+          <p>Vos retours guident nos améliorations chaque semaine.</p>
+        </div>
+      </div>
+
+    </div>
+
+  </ng-container>
+
+</div>
+
+<app-footer></app-footer>

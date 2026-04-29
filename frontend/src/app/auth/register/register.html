@@ -1,0 +1,81 @@
+<div class="login-container">
+  <div class="register-card">
+    <a routerLink="/" class="close-icon">
+      <i class="fa-solid fa-xmark"></i>
+    </a>
+    <div class="login-header">
+      <h2>Inscription</h2>
+      <p>Créez votre compte pour commencer</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      <div *ngIf="error()" class="error-message">{{ error() }}</div>
+      <div *ngIf="success()" class="success-message">{{ success() }}</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="firstName">Prénom</label>
+          <input id="firstName" type="text" name="first_name" [(ngModel)]="firstName" required [disabled]="isLoading()" placeholder="Votre prénom" title="Prénom" />
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Nom</label>
+          <input id="lastName" type="text" name="last_name" [(ngModel)]="lastName" required [disabled]="isLoading()" placeholder="Votre nom" title="Nom" />
+        </div>
+
+        <div class="form-group">
+          <label for="username">Nom d'utilisateur</label>
+          <input id="username" type="text" name="username" [(ngModel)]="username" required [disabled]="isLoading()" placeholder="Nom d'utilisateur" title="Nom d'utilisateur" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" [(ngModel)]="email" required [disabled]="isLoading()" placeholder="Votre email" title="Email" />
+        </div>
+
+        <div class="form-group">
+          <label for="ville">Ville</label>
+          <input id="ville" type="text" name="ville" [(ngModel)]="ville" [disabled]="isLoading()" placeholder="Votre ville" title="Ville" />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Téléphone</label>
+          <input id="phone" type="tel" name="phone" [(ngModel)]="phone" [disabled]="isLoading()" placeholder="Votre téléphone" title="Téléphone" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <input id="password" type="password" name="password" [(ngModel)]="password" required [disabled]="isLoading()" placeholder="Mot de passe (min 8 caractères)" title="Mot de passe" />
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmer</label>
+          <input id="confirmPassword" type="password" name="password_confirm" [(ngModel)]="confirmPassword" required [disabled]="isLoading()" placeholder="Confirmer le mot de passe" title="Confirmer le mot de passe" />
+        </div>
+      </div>
+
+      <!-- Accepter les emails promotionnels -->
+      <div class="accept-emails-row">
+        <label class="accept-emails-label">
+          <input type="checkbox" [(ngModel)]="acceptEmails" name="accept_emails" class="accept-checkbox" />
+          <span class="accept-check-box">
+            <i class="fa-solid fa-check"></i>
+          </span>
+          <span class="accept-text">
+            <i class="fa-solid fa-envelope-open-text accept-icon"></i>
+            Je souhaite recevoir les offres et promotions exclusives PetWorld par email
+          </span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-login" [disabled]="isLoading()">
+        <span *ngIf="!isLoading()">S'inscrire</span>
+        <span *ngIf="isLoading()">Chargement...</span>
+      </button>
+
+      <div class="form-links">
+        <p>Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+      </div>
+    </form>
+  </div>
+</div>

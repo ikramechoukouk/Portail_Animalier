@@ -1,0 +1,344 @@
+.feedback-page {
+  min-height: 100vh;
+  background: #f8f9fc;
+}
+
+/* ══ CONNEXION REQUISE ══ */
+.auth-required-page {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: linear-gradient(135deg, #faf5ff 0%, #f0f9ff 100%);
+}
+.auth-required-card {
+  background: white;
+  border: 1px solid rgba(112, 37, 130, 0.12);
+  border-radius: 24px;
+  padding: 52px 44px;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 12px 48px rgba(112, 37, 130, 0.12);
+}
+.auth-lock-icon {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, #faf5ff, #ede9fe);
+  border: 2px solid rgba(112, 37, 130, 0.15);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 24px;
+  font-size: 32px; color: #702582;
+}
+.auth-required-card h2 {
+  font-size: 1.6rem; font-weight: 800; color: #0d0f1a; margin: 0 0 12px;
+}
+.auth-required-card p {
+  font-size: 15px; color: #6b7280; line-height: 1.65; margin: 0 0 32px;
+}
+.auth-actions { display: flex; flex-direction: column; gap: 12px; }
+.btn-login-cta {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #702582, #9333ea);
+  color: white; border: none; border-radius: 14px;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: all .25s;
+  box-shadow: 0 6px 22px rgba(112, 37, 130, 0.38);
+}
+.btn-login-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(112,37,130,.48); }
+.btn-register-cta {
+  display: block; padding: 13px;
+  background: transparent; border: 1.5px solid rgba(112, 37, 130, 0.22);
+  border-radius: 14px; color: #702582;
+  font-size: 14px; font-weight: 600;
+  text-align: center; text-decoration: none; transition: all .2s;
+}
+.btn-register-cta:hover { background: rgba(112, 37, 130, 0.06); border-color: #702582; }
+
+/* ── Hero ── */
+.fb-hero {
+  background: linear-gradient(135deg, #3b0764 0%, #702582 55%, #9333ea 100%);
+  padding: 64px 24px 72px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.fb-hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -60px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(255,255,255,.1) 0%, transparent 65%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.fb-hero-inner { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; }
+
+.fb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.28);
+  color: rgba(255,255,255,.92);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 6px 18px;
+  border-radius: 50px;
+  margin-bottom: 20px;
+}
+
+.fb-title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  color: white;
+  margin: 0 0 16px;
+  line-height: 1.15;
+}
+.fb-sub {
+  font-size: 1.05rem;
+  color: rgba(255,255,255,.78);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ── Container ── */
+.fb-container {
+  max-width: 780px;
+  margin: -36px auto 60px;
+  padding: 0 24px;
+}
+
+/* ── Succès ── */
+.fb-success {
+  background: white;
+  border-radius: 24px;
+  padding: 56px 40px;
+  text-align: center;
+  box-shadow: 0 8px 40px rgba(112, 37, 130, 0.12);
+  border: 1px solid rgba(112, 37, 130, 0.1);
+}
+.success-icon {
+  font-size: 4rem;
+  color: #16a34a;
+  margin-bottom: 20px;
+}
+.fb-success h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0d0f1a;
+  margin: 0 0 12px;
+}
+.fb-success p { color: #6b7280; font-size: 1rem; line-height: 1.6; margin: 0 0 32px; }
+.success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-home, .btn-another {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px; border-radius: 50px;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: all .25s; text-decoration: none;
+}
+.btn-home {
+  background: linear-gradient(135deg, #702582, #9333ea);
+  color: white; border: none;
+  box-shadow: 0 4px 18px rgba(112,37,130,.35);
+}
+.btn-home:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(112,37,130,.45); }
+.btn-another {
+  background: white; color: #702582;
+  border: 2px solid rgba(112,37,130,.25);
+}
+.btn-another:hover { border-color: #702582; background: rgba(112,37,130,.04); }
+
+/* ── Card ── */
+.fb-card {
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(112, 37, 130, 0.1);
+  border: 1px solid rgba(112, 37, 130, 0.08);
+  margin-bottom: 24px;
+}
+
+.fb-card-header {
+  background: linear-gradient(135deg, rgba(112,37,130,.06), rgba(147,51,234,.04));
+  border-bottom: 1px solid rgba(112,37,130,.1);
+  padding: 24px 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fb-card-header i {
+  font-size: 1.4rem;
+  color: #702582;
+}
+.fb-card-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0d0f1a;
+  margin: 0;
+}
+
+/* ── Form ── */
+.fb-form {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.fb-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.fb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.fb-field label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.required { color: #ef4444; margin-left: 2px; }
+.optional  { font-size: 11.5px; color: #9ca3af; font-weight: 400; margin-left: 4px; }
+
+.fb-field input,
+.fb-field textarea {
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #0d0f1a;
+  background: white;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  resize: vertical;
+}
+.fb-field input:focus,
+.fb-field textarea:focus {
+  border-color: #702582;
+  box-shadow: 0 0 0 3px rgba(112,37,130,.1);
+}
+
+.char-count {
+  font-size: 11px;
+  color: #9ca3af;
+  align-self: flex-end;
+}
+
+/* ── Stars ── */
+.star-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.star-btn {
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #d1d5db;
+  padding: 0 2px;
+  transition: color .15s, transform .15s;
+  line-height: 1;
+}
+.star-btn.filled,
+.star-btn:hover { color: #f59e0b; }
+.star-btn:hover { transform: scale(1.2); }
+
+.star-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #702582;
+  margin-left: 8px;
+}
+
+/* ── Error ── */
+.fb-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #dc2626;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+/* ── Submit ── */
+.btn-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #702582, #9333ea);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .3s;
+  box-shadow: 0 6px 24px rgba(112,37,130,.35);
+}
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 32px rgba(112,37,130,.45);
+}
+.btn-submit:disabled { opacity: .65; cursor: default; }
+
+/* ── Info cards ── */
+.fb-info-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.fb-info-card {
+  background: white;
+  border: 1px solid rgba(112,37,130,.1);
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 2px 12px rgba(112,37,130,.06);
+}
+.fb-info-card i {
+  font-size: 1.6rem;
+  color: #702582;
+  margin-bottom: 12px;
+  display: block;
+}
+.fb-info-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0d0f1a;
+  margin: 0 0 6px;
+}
+.fb-info-card p {
+  font-size: 12.5px;
+  color: #6b7280;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .fb-row { grid-template-columns: 1fr; }
+  .fb-info-cards { grid-template-columns: 1fr; }
+  .fb-form { padding: 24px 20px; }
+  .fb-card-header { padding: 20px; }
+}

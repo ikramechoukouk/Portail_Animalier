@@ -1,0 +1,193 @@
+/* ── Base navbar ───────────────────────────────────────────── */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 4rem;
+  background: #5a1d6a;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  color: white;
+}
+
+/* ── Logo ──────────────────────────────────────────────────── */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: bold;
+  font-size: 1.25rem;
+  color: white;
+  text-decoration: none;
+}
+
+/* ── Desktop nav links ─────────────────────────────────────── */
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-links a {
+  color: rgba(255,255,255,.85);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: #fff;
+}
+
+/* ── Right actions (connexion + toggle) ────────────────────── */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ── Connexion button ──────────────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, #f97316, #f59e0b);
+  border: none;
+  padding: 0.6rem 1.4rem;
+  border-radius: 25px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 12px rgba(249,115,22,.35);
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(249,115,22,.45);
+}
+
+/* ── Hamburger toggle (mobile only) ───────────────────────── */
+.mobile-menu-btn {
+  display: none;          /* hidden on desktop */
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  transition: background 0.2s;
+  line-height: 1;
+}
+
+.mobile-menu-btn:hover {
+  background: rgba(255,255,255,.15);
+}
+
+/* ── Mobile slide-in panel ─────────────────────────────────── */
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 280px;
+  height: 100vh;
+  background: #fff;
+  box-shadow: -4px 0 24px rgba(0,0,0,.15);
+  transition: right 0.3s ease;
+  z-index: 1100;
+  padding-top: 72px;
+  overflow-y: auto;
+}
+
+.mobile-menu.open {
+  right: 0;
+}
+
+.mobile-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.mobile-menu a {
+  display: block;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #f0f0f5;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+
+.mobile-menu a:hover,
+.mobile-menu a.active {
+  background: #f8f0fc;
+  color: #5a1d6a;
+}
+
+.mobile-menu .mobile-connexion a {
+  color: #f97316;
+  font-weight: 700;
+  border-top: 2px solid #f0f0f5;
+  margin-top: 8px;
+}
+
+.mobile-menu .mobile-connexion a:hover {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+/* ── Backdrop ──────────────────────────────────────────────── */
+.mobile-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 1099;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.mobile-backdrop.visible {
+  display: block;
+  opacity: 1;
+}
+
+/* ── Responsive breakpoint ─────────────────────────────────── */
+@media (max-width: 1023px) {
+  .navbar {
+    padding: 1rem 1.5rem;
+  }
+
+  /* Hide desktop links */
+  .nav-links {
+    display: none;
+  }
+
+  /* Hide connexion button — already in mobile menu */
+  .btn-primary {
+    display: none;
+  }
+
+  /* Show hamburger */
+  .mobile-menu-btn {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    padding: 0.9rem 1rem;
+  }
+
+  .btn-primary {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+}

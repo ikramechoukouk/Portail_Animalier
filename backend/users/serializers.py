@@ -14,7 +14,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'first_name', 'last_name', 'ville', 'phone', 'password', 'password_confirm')
+        fields = ('username', 'email', 'first_name', 'last_name', 'ville', 'phone', 'password', 'password_confirm', 'accept_emails')
         extra_kwargs = {
             'email': {'validators': []},  # Validation custom
             'phone': {'validators': []},
@@ -52,6 +52,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         validated_data['role'] = 'client'
         validated_data['username'] = validated_data['username'].lower()
         validated_data['email'] = validated_data['email'].lower()
+        validated_data.setdefault('accept_emails', False)
         user = User.objects.create_user(**validated_data)
         return user
 

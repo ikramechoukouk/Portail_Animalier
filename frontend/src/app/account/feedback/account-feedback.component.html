@@ -1,0 +1,149 @@
+<div class="afb-page">
+
+  <!-- En-tête section -->
+  <div class="afb-header">
+    <div class="afb-header-left">
+      <div class="afb-icon"><i class="fas fa-star"></i></div>
+      <div>
+        <h1 class="afb-title">Votre avis</h1>
+        <p class="afb-sub">Partagez votre expérience avec PetWorld</p>
+      </div>
+    </div>
+    <a routerLink="/account/dashboard" class="afb-back">
+      <i class="fas fa-arrow-left"></i> Retour
+    </a>
+  </div>
+
+  <!-- ══════════ NON CONNECTÉ ══════════ -->
+  <div class="auth-required" *ngIf="!isLoggedIn()">
+    <div class="auth-required-card">
+      <div class="auth-lock"><i class="fas fa-lock"></i></div>
+      <h2>Connexion requise</h2>
+      <p>Vous devez être connecté à votre compte pour laisser un avis.</p>
+      <a routerLink="/login" [queryParams]="{next: '/account/feedback'}" class="btn-login-cta">
+        <i class="fas fa-sign-in-alt"></i> Se connecter
+      </a>
+      <a routerLink="/register" class="btn-register-cta">
+        Pas encore de compte ? S'inscrire
+      </a>
+    </div>
+  </div>
+
+  <!-- ══════════ CONNECTÉ : SUCCÈS ══════════ -->
+  <div class="afb-success" *ngIf="isLoggedIn() && success()">
+    <div class="success-anim"><i class="fas fa-check-circle"></i></div>
+    <h2>Merci pour votre avis !</h2>
+    <p>Votre témoignage a bien été enregistré.<br>Il sera publié après validation par notre équipe.</p>
+    <div class="success-stars">
+      <i class="fas fa-star" *ngFor="let s of [1,2,3,4,5]"></i>
+    </div>
+    <button type="button" class="btn-another" (click)="reset()">
+      <i class="fas fa-plus"></i> Laisser un autre avis
+    </button>
+  </div>
+
+  <!-- ══════════ CONNECTÉ : FORMULAIRE ══════════ -->
+  <ng-container *ngIf="isLoggedIn() && !success()">
+
+    <div class="afb-card">
+      <form (ngSubmit)="submit()" class="afb-form">
+
+        <!-- Nom + Email -->
+        <div class="afb-row">
+          <div class="afb-field">
+            <label for="afb-nom">
+              <i class="fas fa-user"></i> Nom <span class="required">*</span>
+            </label>
+            <input id="afb-nom" type="text"
+                   [(ngModel)]="form.nom" name="nom"
+                   placeholder="Votre prénom et nom"
+                   maxlength="100" />
+          </div>
+          <div class="afb-field">
+            <label for="afb-email">
+              <i class="fas fa-envelope"></i> Email <span class="optional">(facultatif)</span>
+            </label>
+            <input id="afb-email" type="email"
+                   [(ngModel)]="form.email" name="email"
+                   placeholder="votre@email.com" />
+          </div>
+        </div>
+
+        <!-- Note étoiles -->
+        <div class="afb-field">
+          <label><i class="fas fa-star"></i> Note globale <span class="required">*</span></label>
+          <div class="star-picker">
+            <button type="button"
+                    *ngFor="let i of [1,2,3,4,5]"
+                    class="star-btn"
+                    [class.filled]="starClass(i) === 'filled'"
+                    (mouseenter)="hoveredStar.set(i)"
+                    (mouseleave)="hoveredStar.set(0)"
+                    (click)="setNote(i)"
+                    [title]="starLabel(i)">
+              <i class="fas fa-star"></i>
+            </button>
+            <span class="star-label" *ngIf="hoveredStar() > 0">{{ starLabel(hoveredStar()) }}</span>
+            <span class="star-label" *ngIf="hoveredStar() === 0 && form.note > 0">{{ starLabel(form.note) }}</span>
+          </div>
+        </div>
+
+        <!-- Commentaire -->
+        <div class="afb-field">
+          <label for="afb-commentaire">
+            <i class="fas fa-comment"></i> Commentaire <span class="required">*</span>
+          </label>
+          <textarea id="afb-commentaire"
+                    [(ngModel)]="form.commentaire" name="commentaire"
+                    placeholder="Partagez votre expérience — produits, livraison, service client…"
+                    rows="4" maxlength="1000">
+          </textarea>
+          <span class="char-count">{{ form.commentaire.length }}/1000</span>
+        </div>
+
+        <!-- Suggestion -->
+        <div class="afb-field">
+          <label for="afb-suggestion">
+            <i class="fas fa-lightbulb"></i> Suggestion d'amélioration
+            <span class="optional">(facultatif)</span>
+          </label>
+          <textarea id="afb-suggestion"
+                    [(ngModel)]="form.suggestion" name="suggestion"
+                    placeholder="Une idée pour améliorer nos services ?"
+                    rows="3" maxlength="500">
+          </textarea>
+        </div>
+
+        <!-- Erreur -->
+        <div class="afb-error" *ngIf="error()">
+          <i class="fas fa-exclamation-circle"></i> {{ error() }}
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" [disabled]="loading()">
+          <span *ngIf="!loading()"><i class="fas fa-paper-plane"></i> Envoyer mon avis</span>
+          <span *ngIf="loading()"><i class="fas fa-spinner fa-spin"></i> Envoi en cours…</span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Info row -->
+    <div class="afb-info-row">
+      <div class="afb-info">
+        <i class="fas fa-shield-alt"></i>
+        <span><strong>Confidentiel</strong> — Email jamais affiché publiquement</span>
+      </div>
+      <div class="afb-info">
+        <i class="fas fa-eye"></i>
+        <span><strong>Modéré</strong> — Validé avant publication</span>
+      </div>
+      <div class="afb-info">
+        <i class="fas fa-heart"></i>
+        <span><strong>Valorisé</strong> — Améliore nos services</span>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

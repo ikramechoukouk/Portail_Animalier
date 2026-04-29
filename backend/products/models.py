@@ -35,6 +35,10 @@ class Produit(models.Model):
     poids = models.CharField(max_length=20, blank=True)
     marque = models.CharField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # SEO
+    seo_title       = models.CharField(max_length=70, blank=True)
+    seo_description = models.CharField(max_length=200, blank=True)
+    seo_slug        = models.SlugField(max_length=120, blank=True)
 
     class Meta:
         ordering = ['-created_at']
@@ -82,9 +86,15 @@ class Commande(models.Model):
     numero_telephone = models.CharField(max_length=20, blank=True) 
     adresse_livraison = models.TextField()
     
-    #  NOUVEAU : PAIEMENT SPS SANDBOX 
+    #  NOUVEAU : PAIEMENT SPS SANDBOX
     sps_transaction_id = models.CharField(max_length=100, blank=True)
     paiement_statut = models.CharField(max_length=20, default='PENDING')  # PENDING/SUCCESS/FAILED
+
+    # Points de fidélité utilisés pour cette commande
+    points_utilises = models.IntegerField(default=0)
+
+    # Remise code promo (montant DT)
+    remise_promo = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     class Meta:
         ordering = ['-date_creation']

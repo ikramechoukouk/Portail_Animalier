@@ -1,0 +1,40 @@
+<nav class="navbar">
+  <a class="logo" routerLink="/">
+    <span class="logo-icon">🐾</span>
+    <span>PetNest</span>
+  </a>
+
+  <!-- Desktop nav links (hidden on mobile via CSS) -->
+  <ul class="nav-links">
+    <li *ngFor="let item of navItems">
+      <a routerLink="{{item.link}}" routerLinkActive="active">{{item.label}}</a>
+    </li>
+  </ul>
+
+  <!-- Always-visible right side -->
+  <div class="nav-actions">
+    <button class="btn-primary" routerLink="/login">Connexion</button>
+
+    <!-- Toggle: only visible on mobile -->
+    <button class="mobile-menu-btn" (click)="toggleMenu()" [attr.aria-expanded]="isMenuOpen" aria-label="Menu">
+      <i class="fas" [class.fa-bars]="!isMenuOpen" [class.fa-times]="isMenuOpen"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile dropdown panel -->
+<div class="mobile-menu" [class.open]="isMenuOpen">
+  <ul>
+    <li *ngFor="let item of navItems">
+      <a routerLink="{{item.link}}" routerLinkActive="active" (click)="toggleMenu()">{{item.label}}</a>
+    </li>
+    <li class="mobile-connexion">
+      <a routerLink="/login" (click)="toggleMenu()">
+        <i class="fas fa-sign-in-alt"></i> Connexion
+      </a>
+    </li>
+  </ul>
+</div>
+
+<!-- Backdrop -->
+<div class="mobile-backdrop" [class.visible]="isMenuOpen" (click)="toggleMenu()"></div>

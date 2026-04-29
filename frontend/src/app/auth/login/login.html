@@ -1,0 +1,41 @@
+<div class="login-container">
+  <div class="login-card">
+    <a routerLink="/" class="close-icon">
+      <i class="fa-solid fa-xmark"></i>
+    </a>
+    <div class="login-header">
+      <h2>Connexion</h2>
+      <p>Accédez à votre espace</p>
+    </div>
+
+    <!-- Message connexion requise (depuis ?msg=) -->
+    <div *ngIf="authMsg()" class="auth-required-msg">
+      <i class="fa-solid fa-lock"></i>
+      {{ authMsg() }}
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      <div *ngIf="success()" class="success-message">{{ success() }}</div>
+      <div *ngIf="error()" class="error-message">{{ error() }}</div>
+
+      <div class="form-group">
+        <label for="login-username">Nom d'utilisateur</label>
+        <input type="text" name="username" id="login-username" [(ngModel)]="username" required [disabled]="isLoading()" placeholder="Entrez votre nom d'utilisateur" title="Nom d'utilisateur" />
+      </div>
+
+      <div class="form-group">
+        <label for="login-password">Mot de passe</label>
+        <input type="password" name="password" id="login-password" [(ngModel)]="password" required [disabled]="isLoading()" placeholder="Entrez votre mot de passe" title="Mot de passe" />
+      </div>
+
+      <button type="submit" class="btn-login" [disabled]="isLoading()">
+        <span *ngIf="!isLoading()">Se connecter</span>
+        <span *ngIf="isLoading()">Chargement...</span>
+      </button>
+
+      <div class="form-links">
+        <p>Pas encore de compte ? <a routerLink="/register">S'inscrire</a></p>
+      </div>
+    </form>
+  </div>
+</div>

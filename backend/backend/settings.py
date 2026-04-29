@@ -47,15 +47,21 @@ INSTALLED_APPS = [
     'users',                    # ← Ton module
     'products',
     'adoption',
-
-    
+    'chatbot',
+    'loyalty',
+    'promotions',
+    'reviews',
 ]
 
-STRIPE_SECRET_KEY = "sk_test_51TNikOG7rLAOqkX2X2P0grNZMFAjN2EUyKTPXhzdrO7eHI9TdSlcrtt7bc1Lnp6AiQfGMg4xkxGVSAkncuqagYxq00sOsfGxb3"
-STRIPE_PUBLISHABLE_KEY = "pk_test_51TNikOG7rLAOqkX202hVy6RzQgSHBNHryaOjR9C57sETAR9uk7mtF8pEKfq5RL6qr06V1bR1m2gU8BPE25fs44wZ00PGpS5ap8"
+# Cle API Groq (gratuite) pour le chatbot IA
+# Inscription sur https://console.groq.com → API Keys → Create API Key
+GROQ_API_KEY = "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"
+
+STRIPE_SECRET_KEY = "sk_test_51TOOLaCdZIOHey1Pr3WMh5napLrQGzXA71kgJdkrBnCY4qW5aLQZNhBci9ty713CFucoYP3PFlAXh8vnD3aZ5PNd00DY0GW2al"
+STRIPE_PUBLISHABLE_KEY = "pk_test_51TOOLaCdZIOHey1PSsbuHqH9PSC0cuqh7qkPErWWxcUaos9YQTAIKRBvnOviYbbNO11ZG1wdQstBW4TzCgbMTwb9008EyYnqPw"
 STRIPE_WEBHOOK_SECRET = "whsec_..."
-STRIPE_SUCCESS_URL = "http://127.0.0.1:3000/success?session_id={CHECKOUT_SESSION_ID}"
-STRIPE_CANCEL_URL = "http://127.0.0.1:3000/cancel"
+STRIPE_SUCCESS_URL = "http://localhost:4200/success?session_id={CHECKOUT_SESSION_ID}"
+STRIPE_CANCEL_URL = "http://localhost:4200/shop"
 AUTH_USER_MODEL = 'users.User' 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
@@ -81,6 +87,7 @@ MIDDLEWARE = [
 ]
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:4200",
+    "http://127.0.0.1:4200",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -155,3 +162,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# ── Email (Gmail SMTP) ──────────────────────────────────────────
+EMAIL_BACKEND      = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST         = 'smtp.gmail.com'
+EMAIL_PORT         = 587
+EMAIL_USE_TLS      = True
+EMAIL_HOST_USER    = 'eventreservationtn@gmail.com'
+EMAIL_HOST_PASSWORD = 'adgwogprwaueolly'
+DEFAULT_FROM_EMAIL  = 'PetWorld <eventreservationtn@gmail.com>'

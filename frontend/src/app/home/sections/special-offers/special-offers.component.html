@@ -1,0 +1,95 @@
+<!-- Si aucune promo active, on n'affiche pas la section -->
+<ng-container *ngIf="!loading() && activePromos().length > 0">
+
+<section class="special-offers py-20">
+  <div class="container mx-auto px-6">
+
+     <div class="section-header">
+      <h2 class="section-title">Promotions en cours</h2>
+    </div>
+
+    <div class="relative">
+
+      <!-- Nav gauche -->
+      <button *ngIf="activePromos().length > 1"
+        aria-label="Slide précédent"
+        class="absolute left-0 top-1/2 -translate-y-1/2 bg-white shadow-lg p-3 rounded-full z-10 hover:scale-110 transition-all"
+        (click)="prevSlide()">
+        <i class="fa-solid fa-angle-left text-xl text-gray-700"></i>
+      </button>
+
+      <!-- Carousel -->
+      <div class="carousel overflow-hidden pb-4" [class.px-12]="activePromos().length > 1">
+        <div class="flex transition-transform duration-500 ease-in-out" [style.transform]="transformValue">
+
+          <div *ngFor="let p of activePromos()"
+               class="carousel-card px-4"
+               [class.min-w-full]="activePromos().length === 1"
+               [class.min-w-half]="activePromos().length === 2"
+               [class.min-w-third]="activePromos().length >= 3">
+
+            <div class="promo-card rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 mx-2">
+
+              <!-- Image ou placeholder violet -->
+              <div class="relative h-52 overflow-hidden">
+                <img *ngIf="imageUrl(p)" [src]="imageUrl(p)" [alt]="p.titre" [title]="p.titre"
+                     class="w-full h-full object-cover" />
+                <div *ngIf="!imageUrl(p)" class="promo-placeholder w-full h-full flex items-center justify-center">
+                  <i class="fas fa-percent text-6xl text-white opacity-30"></i>
+                </div>
+
+                <!-- Badge remise -->
+                <div *ngIf="p.remise_pct" class="absolute top-4 left-4">
+                  <span class="badge-remise">−{{ p.remise_pct }}%</span>
+                </div>
+
+                <!-- Badge dates -->
+                <div class="absolute bottom-4 right-4">
+                  <span class="badge-date">jusqu'au {{ formatDate(p.date_fin) }}</span>
+                </div>
+              </div>
+
+              <!-- Contenu -->
+              <div class="p-6">
+                <h3 class="font-serif text-xl font-bold text-gray-900 mb-2">{{ p.titre }}</h3>
+                <p class="text-gray-500 text-sm leading-relaxed mb-4 line-clamp-2">{{ p.description }}</p>
+
+                <!-- Code promo -->
+                <div *ngIf="p.code_promo" class="code-block mb-4">
+                  <span class="code-label">Code promo</span>
+                  <span class="code-value">{{ p.code_promo }}</span>
+                </div>
+
+                <button type="button" class="w-full offer-btn text-white py-3 px-6 rounded-2xl font-semibold transition-all duration-300 hover:scale-[1.03]"
+                        (click)="usePromo(p)">
+                  <i class="fas fa-bag-shopping mr-2"></i>Profiter de l'offre
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Nav droite -->
+      <button *ngIf="activePromos().length > 1"
+        aria-label="Slide suivant"
+        class="absolute right-0 top-1/2 -translate-y-1/2 bg-white shadow-lg p-3 rounded-full z-10 hover:scale-110 transition-all"
+        (click)="nextSlide()">
+        <i class="fa-solid fa-angle-right text-xl text-gray-700"></i>
+      </button>
+
+    </div>
+
+    <!-- Lien voir toutes -->
+    <div class="text-center mt-10">
+      <a routerLink="/promotions" class="see-all-link">
+        Voir toutes les promotions <i class="fas fa-arrow-right ml-1"></i>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+</ng-container>

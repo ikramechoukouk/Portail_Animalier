@@ -1,0 +1,32 @@
+<section class="brands-section py-20 bg-gray-50">
+  <div class="container mx-auto px-6">
+
+    <div class="text-center mb-16">
+      <h2 class="text-4xl md:text-5xl font-serif font-bold bg-gradient-to-r from-gray-900 to-dark-charcoal bg-clip-text text-transparent mb-4">
+        Nos partenaires
+      </h2>
+    </div>
+    
+    
+    <div class="brands-container flex flex-wrap justify-center gap-8">
+      @for (brand of brands; track brand.name) {
+        <a 
+          routerLink="{{brand.link}}" 
+          class="brand-item flex flex-col items-center group"
+          style="width: 180px;"
+        >
+          <div class="brand-circle w-32 h-32 md:w-40 md:h-40 mx-auto mb-4 p-4 bg-white rounded-full border-2 border-[#5a1d6a]  hover:border-[#5a1d6a] hover:scale-110 transition-all duration-300 cursor-pointer shadow-lg group-hover:shadow-xl">
+            <img 
+              [src]="brand.logo" 
+              [alt]="'Logo ' + brand.name"
+              class="w-full h-full object-contain"
+            >
+          </div>
+          <span class="text-sm md:text-base font-bold text-gray-900 text-center px-2">
+            {{brand.name}}
+          </span>
+        </a>
+      }
+    </div>
+  </div>
+</section>

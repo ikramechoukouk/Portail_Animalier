@@ -1,0 +1,202 @@
+.afb-page {
+  padding: 28px 32px 48px;
+  max-width: 860px;
+}
+
+/* ── Header ── */
+.afb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 16px;
+}
+.afb-header-left { display: flex; align-items: center; gap: 16px; }
+.afb-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, #702582, #9333ea);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 20px; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(112,37,130,.35);
+}
+.afb-title { font-size: 1.5rem; font-weight: 800; color: #0d0f1a; margin: 0 0 2px; }
+.afb-sub   { font-size: 13px; color: #9fa3bc; margin: 0; }
+.afb-back {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 18px; border-radius: 10px;
+  background: #f4f5fa; border: 1px solid rgba(15,20,40,.07);
+  color: #5a5e78; font-size: 13px; font-weight: 600;
+  text-decoration: none; transition: all .2s; white-space: nowrap;
+}
+.afb-back:hover { background: rgba(112,37,130,.07); color: #702582; border-color: rgba(112,37,130,.2); }
+
+/* ══ CONNEXION REQUISE ══ */
+.auth-required {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 380px;
+}
+.auth-required-card {
+  background: white;
+  border: 1px solid rgba(112,37,130,.12);
+  border-radius: 24px;
+  padding: 48px 40px;
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 8px 40px rgba(112,37,130,.1);
+}
+.auth-lock {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #faf5ff, #ede9fe);
+  border: 2px solid rgba(112,37,130,.15);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 28px; color: #702582;
+}
+.auth-required-card h2 {
+  font-size: 1.35rem; font-weight: 800; color: #0d0f1a; margin: 0 0 10px;
+}
+.auth-required-card p {
+  font-size: 14px; color: #6b7280; line-height: 1.65; margin: 0 0 28px;
+}
+.btn-login-cta {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, #702582, #9333ea);
+  color: white; border: none; border-radius: 12px;
+  font-size: 14.5px; font-weight: 700; text-decoration: none;
+  cursor: pointer; transition: all .25s;
+  box-shadow: 0 4px 18px rgba(112,37,130,.35);
+  margin-bottom: 10px;
+}
+.btn-login-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(112,37,130,.45); }
+.btn-register-cta {
+  display: block; padding: 11px;
+  background: transparent; border: 1.5px solid rgba(112,37,130,.2);
+  border-radius: 12px; color: #702582;
+  font-size: 13px; font-weight: 600;
+  text-align: center; text-decoration: none; transition: all .2s;
+}
+.btn-register-cta:hover { background: rgba(112,37,130,.06); }
+
+/* ══ SUCCÈS ══ */
+.afb-success {
+  background: white; border-radius: 20px;
+  padding: 48px 32px; text-align: center;
+  border: 1px solid rgba(112,37,130,.1);
+  box-shadow: 0 4px 24px rgba(112,37,130,.08);
+  margin-bottom: 24px;
+}
+.success-anim i {
+  font-size: 4.5rem; color: #22c55e; margin-bottom: 20px;
+  display: block;
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.afb-success h2 { font-size: 1.6rem; font-weight: 800; color: #0d0f1a; margin: 0 0 10px; }
+.afb-success p  { color: #6b7280; font-size: 14.5px; line-height: 1.6; margin: 0 0 20px; }
+.success-stars  { display: flex; justify-content: center; gap: 6px; margin-bottom: 24px; }
+.success-stars i { color: #f59e0b; font-size: 24px; }
+.btn-another {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 28px; border-radius: 50px;
+  background: rgba(112,37,130,.08); border: 1.5px solid rgba(112,37,130,.2);
+  color: #702582; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.btn-another:hover { background: #702582; color: white; }
+
+/* ══ FORMULAIRE ══ */
+.afb-card {
+  background: white; border-radius: 20px;
+  border: 1px solid rgba(15,20,40,.07);
+  box-shadow: 0 4px 24px rgba(112,37,130,.06);
+  margin-bottom: 20px;
+}
+.afb-form { padding: 32px; display: flex; flex-direction: column; gap: 22px; }
+.afb-row  { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+.afb-field { display: flex; flex-direction: column; gap: 7px; }
+.afb-field label {
+  font-size: 13px; font-weight: 600; color: #374151;
+  display: flex; align-items: center; gap: 7px;
+}
+.afb-field label i { color: #702582; font-size: 12px; }
+
+.required { color: #ef4444; margin-left: 2px; }
+.optional  { font-size: 11px; color: #9ca3af; font-weight: 400; margin-left: 4px; }
+
+.afb-field input,
+.afb-field textarea {
+  border: 1.5px solid #e5e7eb; border-radius: 11px;
+  padding: 11px 14px; font-size: 14px; font-family: inherit;
+  color: #0d0f1a; background: white; outline: none;
+  transition: border-color .2s, box-shadow .2s; resize: vertical;
+}
+.afb-field input:focus,
+.afb-field textarea:focus {
+  border-color: #702582;
+  box-shadow: 0 0 0 3px rgba(112,37,130,.1);
+}
+.char-count { font-size: 11px; color: #9ca3af; align-self: flex-end; }
+
+/* Stars */
+.star-picker { display: flex; align-items: center; gap: 4px; }
+.star-btn {
+  background: none; border: none; font-size: 2rem;
+  cursor: pointer; color: #d1d5db;
+  padding: 0 3px; transition: color .15s, transform .15s; line-height: 1;
+}
+.star-btn.filled { color: #f59e0b; }
+.star-btn:hover  { transform: scale(1.25); }
+.star-label { font-size: 13px; font-weight: 700; color: #702582; margin-left: 10px; }
+
+/* Error */
+.afb-error {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 14px; background: #fef2f2;
+  border: 1px solid #fecaca; border-radius: 10px;
+  color: #dc2626; font-size: 13px; font-weight: 500;
+}
+
+/* Submit */
+.btn-submit {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #702582, #9333ea);
+  color: white; border: none; border-radius: 13px;
+  font-size: 14.5px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: all .3s;
+  box-shadow: 0 4px 20px rgba(112,37,130,.3);
+}
+.btn-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(112,37,130,.42); }
+.btn-submit:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Info row */
+.afb-info-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.afb-info {
+  flex: 1; min-width: 180px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; background: white;
+  border: 1px solid rgba(15,20,40,.07); border-radius: 12px;
+  font-size: 13px; color: #5a5e78;
+  box-shadow: 0 1px 6px rgba(0,0,0,.04);
+}
+.afb-info i    { color: #702582; font-size: 1rem; flex-shrink: 0; }
+.afb-info strong { color: #0d0f1a; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .afb-page { padding: 20px 16px 40px; }
+  .afb-row  { grid-template-columns: 1fr; }
+  .afb-form { padding: 20px 16px; }
+  .afb-header { flex-wrap: wrap; }
+  .auth-required-card { padding: 36px 24px; }
+}

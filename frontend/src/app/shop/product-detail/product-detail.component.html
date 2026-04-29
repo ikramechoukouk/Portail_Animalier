@@ -1,0 +1,285 @@
+<!-- Auth required overlay -->
+<div class="auth-overlay" *ngIf="showAuthBanner()">
+  <div class="auth-card">
+    <div class="auth-icon">
+      <i class="fas fa-lock"></i>
+    </div>
+    <h2 class="auth-title">Connexion requise</h2>
+    <p class="auth-sub">
+      Connectez-vous à votre compte pour passer cette commande.
+    </p>
+    <p class="auth-redirect">
+      Redirection vers la page de connexion…
+    </p>
+    <div class="auth-spinner">
+      <div class="spinner-ring"></div>
+    </div>
+  </div>
+</div>
+
+<!-- product-detail.component.html -->
+<section class="product-detail">
+  <div class="container">
+
+    <!-- ── Loading ── -->
+    <div class="loading" *ngIf="loading()">
+      <div class="spinner"></div>
+      <p>Chargement du produit…</p>
+    </div>
+
+    <!-- ── Erreur ── -->
+    <div class="error-state" *ngIf="error()">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h2>Produit non trouvé</h2>
+      <p>{{ error() }}</p>
+      <a routerLink="/shop" class="btn-back">← Tous les produits</a>
+    </div>
+
+    <!-- ── Contenu produit ── -->
+    <div class="product-content" *ngIf="product() as p">
+
+      <!-- Fil d'Ariane -->
+      <nav class="breadcrumb">
+        <a routerLink="/shop">Boutique</a>
+        <i class="fas fa-chevron-right"></i>
+        <span>{{ p.categorie?.nom || 'Produits' }}</span>
+        <i class="fas fa-chevron-right"></i>
+        <span class="current">{{ p.nom }}</span>
+      </nav>
+
+      <div class="product-main">
+
+        <!-- ── Galerie ── -->
+        <div class="gallery">
+          <div class="main-image">
+            <img [src]="imageUrl()" [alt]="p.nom" *ngIf="imageUrl()" />
+            <div class="no-image" *ngIf="!imageUrl()">🐾</div>
+          </div>
+
+          <!-- Badge animal -->
+          <div class="animal-badge" *ngIf="p.categorie?.animal_type">
+            <span class="animal-emoji">{{ p.categorie.animal_type.emoji }}</span>
+            <span>{{ p.categorie.animal_type.nom }}</span>
+          </div>
+        </div>
+
+        <!-- ── Infos ── -->
+        <div class="info">
+
+          <div class="category-badge">
+            <span class="emoji">{{ p.categorie?.animal_type?.emoji }}</span>
+            {{ p.categorie?.nom }}
+          </div>
+
+          <h1 class="name">{{ p.nom }}</h1>
+          <div class="brand" *ngIf="p.marque">
+            <i class="fas fa-tag"></i> {{ p.marque }}
+          </div>
+
+          <!-- Prix normal -->
+          <div class="price-block" *ngIf="!p.promo_info">
+            <span class="price-big">{{ p.prix | number:'1.2-2' }}</span>
+            <span class="price-currency">TND</span>
+          </div>
+          <!-- Prix promotionnel -->
+          <div class="price-block price-block-promo" *ngIf="p.promo_info">
+            <span class="price-badge-promo">{{ p.promo_info.badge }}</span>
+            <div class="price-promo-wrap">
+              <span class="price-original">{{ p.prix | number:'1.2-2' }} TND</span>
+              <div>
+                <span class="price-big price-big-promo">{{ p.promo_info.prix_promo | number:'1.2-2' }}</span>
+                <span class="price-currency">TND</span>
+              </div>
+            </div>
+            <span class="price-saving">Vous économisez {{ p.promo_info.remise | number:'1.2-2' }} DT</span>
+          </div>
+
+          <!-- Stock -->
+          <div class="stock-row">
+            <div class="stock in-stock" *ngIf="p.stock > 5">
+              <i class="fas fa-check-circle"></i>
+              En stock &nbsp;<strong>({{ p.stock }} disponibles)</strong>
+            </div>
+            <div class="stock low-stock" *ngIf="p.stock > 0 && p.stock <= 5">
+              <i class="fas fa-exclamation-circle"></i>
+              Stock limité &nbsp;<strong>({{ p.stock }} restants)</strong>
+            </div>
+            <div class="stock out" *ngIf="p.stock === 0">
+              <i class="fas fa-times-circle"></i>
+              Rupture de stock
+            </div>
+          </div>
+
+          <!-- ── Zone achat ── -->
+          <div class="buy-section" *ngIf="p.stock > 0">
+            <button class="buy-btn" (click)="buy()">
+              <i class="fas fa-shopping-bag"></i>
+              Commander maintenant
+            </button>
+            <button class="cart-btn" (click)="addToCart()">
+              <i class="fas" [class.fa-cart-plus]="!cartAdded()" [class.fa-check]="cartAdded()"></i>
+              {{ cartAdded() ? 'Ajouté !' : 'Ajouter au panier' }}
+            </button>
+          </div>
+
+          <!-- Rupture -->
+          <div class="out-of-stock-box" *ngIf="p.stock === 0">
+            <i class="fas fa-bell"></i>
+            <p>Ce produit est temporairement indisponible. Revenez bientôt !</p>
+          </div>
+
+          <!-- Garanties -->
+          <div class="trust-strip">
+            <div class="trust-item">
+              <i class="fas fa-truck"></i>
+              <span>Livraison rapide</span>
+            </div>
+            <div class="trust-item">
+              <i class="fas fa-shield-alt"></i>
+              <span>Paiement sécurisé</span>
+            </div>
+            <div class="trust-item">
+              <i class="fas fa-undo"></i>
+              <span>Retour facile</span>
+            </div>
+          </div>
+        </div>
+      </div><!-- /product-main -->
+
+      <!-- ── Description ── -->
+      <div class="description-section">
+        <h2>Description du produit</h2>
+        <div class="desc-text">{{ p.description }}</div>
+
+        <div class="specs" *ngIf="p.poids || p.marque">
+          <div class="spec-row" *ngIf="p.marque">
+            <span class="label"><i class="fas fa-tag"></i> Marque</span>
+            <span class="value">{{ p.marque }}</span>
+          </div>
+          <div class="spec-row" *ngIf="p.poids">
+            <span class="label"><i class="fas fa-weight-hanging"></i> Poids</span>
+            <span class="value">{{ p.poids }}</span>
+          </div>
+          <div class="spec-row">
+            <span class="label"><i class="fas fa-layer-group"></i> Catégorie</span>
+            <span class="value">{{ p.categorie?.nom }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Like Button ── -->
+      <div class="like-section">
+        <button class="like-btn" [class.liked]="userLiked()" (click)="toggleLike()" [disabled]="likeLoading()">
+          <i class="fas" [class.fa-heart]="userLiked()" [class.fa-heart-o]="!userLiked()"></i>
+          <span *ngIf="likesCount() > 0">{{ likesCount() }} j'aime</span>
+          <span *ngIf="likesCount() === 0">Aimer ce produit</span>
+        </button>
+      </div>
+
+      <!-- ── Commentaires ── -->
+      <div class="comments-section">
+        <h2><i class="fas fa-comments"></i> Commentaires ({{ comments().length }})</h2>
+
+        <!-- Réponse à un commentaire -->
+        <div class="reply-banner" *ngIf="isLoggedIn() && replyingTo()">
+          <i class="fas fa-reply"></i>
+          Réponse à <strong>{{ replyingTo()!.username }}</strong>
+          <button type="button" class="cancel-reply" title="Annuler la réponse" (click)="cancelReply()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <!-- Formulaire nouveau commentaire -->
+<div class="comment-form">
+  <textarea
+    #commentArea
+    [value]="newComment()"
+    (input)="newComment.set(commentArea.value)"
+    title="Zone de commentaire"
+    [placeholder]="isLoggedIn() ? 'Partagez votre avis sur ce produit…' : 'Connectez-vous pour laisser un commentaire...'"
+    rows="3"
+    maxlength="500"
+    [disabled]="!isLoggedIn()">
+  </textarea>
+  
+  <div class="comment-form-footer">
+    <span class="char-count">{{ newComment().length }}/500</span>
+    
+    <button type="button" class="submit-comment-btn"
+            (click)="isLoggedIn() ? submitComment() : redirectToLogin()"
+            [disabled]="isLoggedIn() && (commentLoading() || !newComment().trim())">
+      <i class="fas" [class.fa-paper-plane]="isLoggedIn()" [class.fa-sign-in-alt]="!isLoggedIn()"></i>
+      {{ !isLoggedIn() ? 'Se connecter pour publier' : (commentLoading() ? 'Envoi…' : (replyingTo() ? 'Répondre' : 'Publier')) }}
+    </button>
+  </div>
+  <p class="comment-error" *ngIf="commentError()">{{ commentError() }}</p>
+</div>
+
+<div class="comment-login-invite" *ngIf="!isLoggedIn()">
+  <i class="fas fa-info-circle"></i>
+  <p>Vous devez être membre pour interagir avec la communauté.</p>
+</div>
+        <!-- Invite login -->
+        <div class="comment-login-invite" *ngIf="!isLoggedIn()">
+          <i class="fas fa-lock"></i>
+          <p>Connectez-vous pour laisser un commentaire.</p>
+          <a [routerLink]="['/login']" [queryParams]="{next: '/shop/product/' + product()?.id}" class="btn-login-small">Se connecter</a>
+        </div>
+
+        <!-- Liste des commentaires -->
+        <div class="comments-list" *ngIf="comments().length > 0">
+          <div class="comment-item" *ngFor="let c of comments()">
+            <div class="comment-avatar">
+              <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="comment-body">
+              <div class="comment-header">
+                <span class="comment-user">{{ c.username }}</span>
+                <span class="comment-date">{{ formatDate(c.created_at) }}</span>
+              </div>
+              <p class="comment-content">{{ c.content }}</p>
+              <div class="comment-actions">
+                <button type="button" class="reply-btn" (click)="startReply(c)" *ngIf="isLoggedIn()">
+                  <i class="fas fa-reply"></i> Répondre
+                </button>
+
+                <!-- Toggle replies -->
+                <button type="button" class="toggle-replies-btn"
+                        *ngIf="c.replies && c.replies.length > 0"
+                        (click)="toggleReplies(c.id)">
+                  <i class="fas" [class.fa-chevron-down]="!isExpanded(c.id)" [class.fa-chevron-up]="isExpanded(c.id)"></i>
+                  {{ isExpanded(c.id) ? 'Masquer' : 'Voir' }}
+                  {{ c.replies!.length }} réponse{{ c.replies!.length > 1 ? 's' : '' }}
+                </button>
+              </div>
+
+              <!-- Replies (hidden by default, toggle on click) -->
+              <div class="replies-list" *ngIf="c.replies && c.replies.length > 0 && isExpanded(c.id)">
+                <div class="reply-item" *ngFor="let r of c.replies">
+                  <div class="reply-avatar"><i class="fas fa-user"></i></div>
+                  <div class="reply-body">
+                    <div class="reply-header">
+                      <span class="reply-user">{{ r.username }}</span>
+                      <span class="reply-date">{{ formatDate(r.created_at) }}</span>
+                    </div>
+                    <p class="reply-content">{{ r.content }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-comments" *ngIf="comments().length === 0">
+          <i class="fas fa-comment-slash"></i>
+          <p>Aucun commentaire pour le moment. Soyez le premier !</p>
+        </div>
+      </div>
+
+      <div class="back-link">
+        <a routerLink="/shop" class="btn-back">
+          <i class="fas fa-arrow-left"></i> Retourner à la boutique
+        </a>
+      </div>
+
+    </div><!-- /product-content -->
+  </div>
+</section>

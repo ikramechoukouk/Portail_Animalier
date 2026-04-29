@@ -1,0 +1,127 @@
+<!-- Auth required wall -->
+<div class="auth-wall" *ngIf="notLoggedIn()">
+  <div class="auth-wall-icon"><i class="fas fa-lock"></i></div>
+  <h2>Connexion requise</h2>
+  <p>Vous devez être connecté pour gérer vos annonces d'adoption.</p>
+  <a routerLink="/login" [queryParams]="{next: '/account/my-adoptions'}" class="auth-wall-btn">
+    <i class="fas fa-sign-in-alt"></i> Se connecter
+  </a>
+</div>
+
+<div class="page-wrap" *ngIf="!notLoggedIn()">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1><i class="fas fa-heart"></i> Mes Annonces d'Adoption</h1>
+      <p>Gérez vos animaux mis en adoption</p>
+    </div>
+    <button type="button" class="btn-new" (click)="toggleForm()">
+      <i class="fas" [class.fa-plus]="!showForm()" [class.fa-times]="showForm()"></i>
+      {{ showForm() ? 'Annuler' : 'Nouvelle annonce' }}
+    </button>
+  </div>
+
+  <!-- Success / Error banners -->
+  <div class="banner success" *ngIf="successMsg()">
+    <i class="fas fa-check-circle"></i> {{ successMsg() }}
+  </div>
+
+  <!-- Form -->
+  <div class="form-card" *ngIf="showForm()">
+    <h2><i class="fas fa-plus-circle"></i> Publier une annonce</h2>
+
+    <div class="error-msg" *ngIf="errorMsg()">
+      <i class="fas fa-exclamation-triangle"></i> {{ errorMsg() }}
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Nom de l'animal *</label>
+        <input type="text" [(ngModel)]="form.nom" placeholder="Ex : Rex" />
+      </div>
+      <div class="field">
+        <label>Espèce *</label>
+        <input type="text" [(ngModel)]="form.espece" placeholder="Ex : Chien, Chat, Lapin…" />
+      </div>
+      <div class="field">
+        <label>Téléphone *</label>
+        <input type="tel" [(ngModel)]="form.telephone" placeholder="+216 XX XXX XXX" />
+      </div>
+      <div class="field full">
+        <label>Description</label>
+        <textarea [(ngModel)]="form.description" rows="3"
+                  placeholder="Race, âge, caractère, état de santé…"></textarea>
+      </div>
+      <div class="field full">
+        <label>Photo</label>
+        <div class="file-upload">
+          <label class="file-label" for="photoInput">
+            <i class="fas fa-camera"></i>
+            {{ form.photo ? form.photo.name : 'Choisir une photo' }}
+          </label>
+          <input id="photoInput" type="file" accept="image/*" (change)="onFileChange($event)" hidden />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button type="button" class="btn-submit" (click)="submit()" [disabled]="submitting()">
+        <i class="fas" [class.fa-paper-plane]="!submitting()" [class.fa-spinner]="submitting()"
+           [class.fa-spin]="submitting()"></i>
+        {{ submitting() ? 'Publication...' : 'Publier l\'annonce' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="loading()">
+    <div class="spinner"></div>
+    <p>Chargement de vos annonces…</p>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading() && animals().length === 0 && !showForm()">
+    <div class="empty-icon">🐾</div>
+    <h3>Aucune annonce publiée</h3>
+    <p>Publiez votre première annonce pour mettre un animal en adoption.</p>
+    <button type="button" class="btn-new" (click)="showForm.set(true)">
+      <i class="fas fa-plus"></i> Créer une annonce
+    </button>
+  </div>
+
+  <!-- Cards grid -->
+  <div class="cards-grid" *ngIf="!loading() && animals().length > 0">
+    <div class="animal-card" *ngFor="let a of animals()" [class.adopted]="a.statut === 'ADOPTE'">
+
+      <div class="card-photo">
+        <img *ngIf="photoUrl(a)" [src]="photoUrl(a)" [alt]="a.nom" [title]="a.nom" />
+        <div class="no-photo" *ngIf="!photoUrl(a)">🐾</div>
+        <span class="statut-badge" [class.dispo]="a.statut === 'DISPONIBLE'" [class.adopte]="a.statut === 'ADOPTE'">
+          {{ a.statut === 'DISPONIBLE' ? 'Disponible' : 'Adopté' }}
+        </span>
+      </div>
+
+      <div class="card-info">
+        <div class="card-top">
+          <h3>{{ a.nom }}</h3>
+          <span class="espece-tag">{{ a.espece }}</span>
+        </div>
+        <p class="card-desc">{{ a.description || '—' }}</p>
+        <div class="card-meta">
+          <span><i class="fas fa-phone"></i> {{ a.telephone }}</span>
+          <span><i class="fas fa-calendar"></i> {{ formatDate(a.created_at) }}</span>
+        </div>
+        <div class="card-actions" *ngIf="a.statut === 'DISPONIBLE'">
+          <button type="button" class="btn-adopt" (click)="markAdopte(a)">
+            <i class="fas fa-check"></i> Marquer comme adopté
+          </button>
+        </div>
+        <div class="adopted-note" *ngIf="a.statut === 'ADOPTE'">
+          <i class="fas fa-heart"></i> Cet animal a trouvé une famille !
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

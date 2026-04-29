@@ -1,0 +1,24 @@
+{
+  "version": "0.2",
+  "language": "fr,en",
+  "words": [
+    "produit", "produits", "categorie", "categories", "poids", "marque",
+    "commande", "commandes", "vendeur", "proprietaire", "Proprietaire",
+    "petworld", "animalier", "animaux", "chatbot", "groq", "Groq",
+    "serp", "SERP", "yoast", "Yoast", "boutique", "panier",
+    "avis", "avis", "favoris", "livraison", "expediee", "annulee",
+    "depenses", "depensé", "dépensé", "agrégées", "classés",
+    "eyebrow", "eyebrows", "navbar", "sidebar",
+    "paiement", "PAIEMENT", "CONFIRME", "EXPEDIEE", "LIVREE", "ANNULEE",
+    "attente", "ATTENTE", "revenu", "revenus", "ventes", "semaine",
+    "statut", "statuts", "recentes", "vendu", "vendus",
+    "bord", "tableau", "actualiser", "chargement", "réel",
+    "répartition", "repartition", "courbe", "derniers", "fidélité"
+  ],
+  "ignorePaths": [
+    "node_modules/**",
+    "dist/**",
+    "*.pyc",
+    "__pycache__/**"
+  ]
+}

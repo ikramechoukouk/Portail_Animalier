@@ -1,0 +1,382 @@
+<!-- client-dashboard.component.html — VERSION COMPLÈTE avec modal -->
+<div class="dashboard-shell">
+
+  <!-- ═══════════ WELCOME BANNER ═══════════ -->
+  <section class="welcome-banner">
+    <div class="banner-grid"></div>
+    <div class="banner-text">
+      <span class="greeting-tag">👋 Bon retour !</span>
+      <h1 class="greeting-name">Bonjour, <strong>{{ username() }}</strong></h1>
+      <p class="greeting-sub">Découvrez les nouveautés et offres du jour pour vos compagnons</p>
+      <div class="banner-ctas">
+        <a routerLink="/shop" class="btn-shop">
+          <i class="fas fa-store"></i> Explorer la boutique
+        </a>
+        <a routerLink="/shop/adoption" class="btn-adopt">
+          <i class="fas fa-heart"></i> Adopter un animal
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ QUICK STATS ═══════════ -->
+  <section class="quick-stats">
+    <a routerLink="/account/orders" class="stat-card">
+      <div class="stat-icon orders"><i class="fas fa-box"></i></div>
+      <div class="stat-info">
+        <span class="stat-num">{{ loadingCommandes() ? '…' : totalCommandes() }}</span>
+        <span class="stat-label">Commandes</span>
+      </div>
+      <span class="stat-status active"
+        *ngIf="derniereCommande() && derniereCommande()!.statut !== 'LIVREE' && derniereCommande()!.statut !== 'ANNULEE'">
+        1 en cours
+      </span>
+      <span class="stat-status neutral" *ngIf="!derniereCommande() || derniereCommande()!.statut === 'LIVREE'">
+        Voir tout
+      </span>
+    </a>
+    <a routerLink="/account/invoices" class="stat-card">
+      <div class="stat-icon invoices"><i class="fas fa-file-invoice"></i></div>
+      <div class="stat-info">
+        <span class="stat-num">{{ loadingCommandes() ? '…' : totalCommandes() }}</span>
+        <span class="stat-label">Factures</span>
+      </div>
+      <span class="stat-status neutral">Voir tout</span>
+    </a>
+    <a routerLink="/shop/adoption" class="stat-card">
+      <div class="stat-icon adopt"><i class="fas fa-heart"></i></div>
+      <div class="stat-info">
+        <span class="stat-num">12</span>
+        <span class="stat-label">Animaux à adopter</span>
+      </div>
+      <span class="stat-status adopt-badge">Disponibles</span>
+    </a>
+    <a routerLink="/account/loyalty" class="stat-card">
+      <div class="stat-icon loyalty-icon"><i class="fas fa-star"></i></div>
+      <div class="stat-info">
+        <span class="stat-num">{{ loyaltyPoints() | number }}</span>
+        <span class="stat-label">Points fidélité</span>
+      </div>
+      <span class="stat-status gold">{{ tierLabel(loyaltyTier()) }}</span>
+    </a>
+  </section>
+
+  <!-- ═══════════ PROMO STRIP ═══════════ -->
+  <section class="promo-strip">
+    <div class="promo-card promo-main">
+      <div class="promo-badge">FLASH</div>
+      <div class="promo-content">
+        <span class="promo-label">Offre du jour</span>
+        <h3 class="promo-title">−30% sur toutes les croquettes premium</h3>
+        <p class="promo-sub">Valable jusqu'à minuit · Code <strong>PETDAY30</strong></p>
+        <a routerLink="/shop" class="promo-btn">J'en profite →</a>
+      </div>
+      <div class="promo-art">🦴</div>
+    </div>
+    <div class="promo-card promo-adopt">
+      <div class="promo-badge">ADOPTION</div>
+      <div class="promo-content">
+        <span class="promo-label">Nouveaux arrivants</span>
+        <h3 class="promo-title">3 chatons & 2 chiots cherchent foyer</h3>
+        <p class="promo-sub">Adoptez un compagnon et changez une vie</p>
+        <a routerLink="/shop/adoption" class="promo-btn">Voir les profils →</a>
+      </div>
+      <div class="promo-art">🐾</div>
+    </div>
+  </section>
+
+  <!-- Skeleton dernière commande -->
+  <section class="section-row" *ngIf="loadingCommandes()">
+    <div class="section-header">
+      <h2 class="section-title"><i class="fas fa-truck"></i> Dernière commande</h2>
+    </div>
+    <div class="skeleton-card"></div>
+  </section>
+
+  <!-- ═══════════ RECOMMANDATIONS IA ═══════════ -->
+  <section class="reco-section">
+
+    <!-- En-tête avec badge IA -->
+    <div class="reco-header">
+      <div class="reco-header-left">
+        <div class="reco-title-row">
+          <span class="reco-star">✦</span>
+          <h2 class="reco-title">Recommandations pour vous</h2>
+          <span class="ai-badge"><i class="fas fa-robot"></i> IA</span>
+        </div>
+        <p class="reco-subtitle" *ngIf="!loadingReco()">
+          <ng-container *ngIf="recommendReason() === 'based_on_history'">
+            <i class="fas fa-history"></i> Basé sur vos achats et favoris
+          </ng-container>
+          <ng-container *ngIf="recommendReason() === 'popular'">
+            <i class="fas fa-fire"></i> Les plus appréciés par notre communauté
+          </ng-container>
+          <ng-container *ngIf="recommendReason() === 'newest'">
+            <i class="fas fa-sparkles"></i> Nouveautés du catalogue
+          </ng-container>
+        </p>
+      </div>
+      <a routerLink="/shop" class="reco-see-all">Tout explorer <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <!-- Skeleton -->
+    <div class="reco-grid" *ngIf="loadingReco()">
+      <div class="reco-card skeleton" *ngFor="let s of [1,2,3,4]">
+        <div class="reco-img skeleton-img"></div>
+        <div class="reco-body">
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line medium"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cartes recommandées -->
+    <div class="reco-grid" *ngIf="!loadingReco() && recommendations().length > 0">
+      <div class="reco-card"
+           *ngFor="let p of recommendations(); let i = index"
+           (click)="goToProduct(p)">
+
+        <div class="reco-img">
+          <img *ngIf="imageUrl(p)" [src]="imageUrl(p)" [alt]="p.nom"
+               (error)="onImgError($event)" />
+          <span class="reco-no-img" *ngIf="!imageUrl(p)">🐾</span>
+
+          <!-- Favori -->
+          <button type="button" class="fav-icon-top"
+                  [class.fav-active]="isFavorite(p.id)"
+                  [title]="isFavorite(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  [attr.aria-label]="isFavorite(p.id) ? 'Retirer' : 'Favoris'"
+                  (click)="toggleFavorite(p, $event)">
+            <i class="fas fa-heart"></i>
+          </button>
+
+          <!-- Badge animal type -->
+          <span class="reco-animal-badge" *ngIf="p.categorie?.animal_type?.nom">
+            {{ p.categorie.animal_type.emoji }} {{ p.categorie.animal_type.nom }}
+          </span>
+
+          <!-- Badge raison (IA) -->
+          <span class="reco-match-badge">
+            <i class="fas fa-thumbs-up" *ngIf="recommendReason() === 'based_on_history'"></i>
+            <i class="fas fa-fire"      *ngIf="recommendReason() === 'popular'"></i>
+            <i class="fas fa-star"      *ngIf="recommendReason() === 'newest'"></i>
+            {{ recommendReason() === 'based_on_history' ? 'Recommandé' : recommendReason() === 'popular' ? 'Tendance' : 'Nouveau' }}
+          </span>
+
+          <!-- Panier -->
+          <button type="button" class="reco-cart-btn"
+                  [title]="cartFeedback().has(p.id) ? 'Ajouté !' : 'Ajouter au panier'"
+                  [class.added]="cartFeedback().has(p.id)"
+                  (click)="addToCart(p, $event)">
+            <i class="fas" [class.fa-cart-plus]="!cartFeedback().has(p.id)" [class.fa-check]="cartFeedback().has(p.id)"></i>
+          </button>
+        </div>
+
+        <div class="reco-body">
+          <span class="reco-cat">{{ p.categorie?.nom }}</span>
+          <h4 class="reco-name">{{ p.nom }}</h4>
+          <p class="reco-brand" *ngIf="p.marque">{{ p.marque }}</p>
+          <div class="reco-footer">
+            <span class="reco-price">{{ p.prix | number:'1.2-2' }} TND</span>
+            <div class="reco-actions" (click)="$event.stopPropagation()">
+              <button type="button" class="btn-detail" title="Voir le produit" (click)="goToProduct(p)">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button type="button" class="btn-order-quick" (click)="openOrderModal(p)">
+                <i class="fas fa-bolt"></i> Commander
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="empty-products" *ngIf="!loadingReco() && recommendations().length === 0">
+      <p>Aucune recommandation disponible pour l'instant.</p>
+    </div>
+
+  </section>
+
+  <!-- ═══════════ OFFRES EN COURS (produits en promotion) ═══════════ -->
+  <section class="section-row promo-products-section" *ngIf="!loadingAll() && promoProducts().length > 0">
+    <div class="section-header">
+      <h2 class="section-title">
+        <i class="fas fa-tag"></i> Offres en cours
+        <span class="promo-count-badge">{{ promoProducts().length }}</span>
+      </h2>
+      <a routerLink="/shop" [queryParams]="{promo: '1'}" class="see-all">
+        Voir toutes les promos <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="promo-products-grid">
+      <div class="promo-product-card"
+           *ngFor="let p of promoProducts()"
+           (click)="goToProduct(p)">
+
+        <!-- Image -->
+        <div class="ppc-img">
+          <img *ngIf="imageUrl(p)" [src]="imageUrl(p)" [alt]="p.nom" [title]="p.nom" (error)="onImgError($event)" />
+          <span class="ppc-no-img" *ngIf="!imageUrl(p)">🐾</span>
+
+          <!-- Badge promo -->
+          <span class="ppc-badge">{{ p.promo_info!.badge }}</span>
+
+          <!-- Favori -->
+          <button type="button" class="fav-icon-top"
+                  [class.fav-active]="isFavorite(p.id)"
+                  [title]="isFavorite(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  [attr.aria-label]="isFavorite(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  (click)="toggleFavorite(p, $event)">
+            <i class="fas fa-heart"></i>
+          </button>
+        </div>
+
+        <!-- Corps -->
+        <div class="ppc-body">
+          <span class="ppc-cat">{{ p.categorie?.animal_type?.emoji }} {{ p.categorie?.nom }}</span>
+          <h4 class="ppc-name">{{ p.nom }}</h4>
+          <p class="ppc-brand" *ngIf="p.marque">{{ p.marque }}</p>
+
+          <!-- Prix -->
+          <div class="ppc-price-block">
+            <span class="ppc-price-original">{{ p.prix | number:'1.2-2' }} TND</span>
+            <span class="ppc-price-promo">{{ p.promo_info!.prix_promo | number:'1.2-2' }} TND</span>
+            <span class="ppc-saving">−{{ p.promo_info!.remise | number:'1.2-2' }} DT</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="ppc-actions" (click)="$event.stopPropagation()">
+            <button type="button" class="btn-detail" title="Voir le produit" (click)="goToProduct(p)">
+              <i class="fas fa-eye"></i> Détails
+            </button>
+            <button type="button" class="btn-order-quick" (click)="openOrderModal(p)">
+              <i class="fas fa-bolt"></i> Commander
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ NOUVEAUTÉS ═══════════ -->
+  <section class="section-row nouveautes-section">
+    <div class="section-header">
+      <h2 class="section-title"><i class="fas fa-sparkles"></i> Nouveautés</h2>
+      <a routerLink="/shop" class="see-all">Voir tout <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <!-- Skeleton -->
+    <div class="nouveautes-scroll" *ngIf="loadingAll()">
+      <div class="nouv-card skeleton" *ngFor="let s of [1,2,3,4,5,6]">
+        <div class="nouv-img skeleton-img"></div>
+        <div class="nouv-body">
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line medium"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nouveautes-scroll" *ngIf="!loadingAll()">
+      <div class="nouv-card"
+           *ngFor="let p of nouveautes()"
+           (click)="goToProduct(p)">
+        <div class="nouv-img">
+          <img *ngIf="imageUrl(p)" [src]="imageUrl(p)" [alt]="p.nom" [title]="p.nom" (error)="onImgError($event)" />
+          <span class="reco-no-img" *ngIf="!imageUrl(p)">🐾</span>
+          <span class="nouv-badge">Nouveau</span>
+          <button type="button" class="reco-cart-btn"
+                  [title]="cartFeedback().has(p.id) ? 'Ajouté !' : 'Ajouter au panier'"
+                  [class.added]="cartFeedback().has(p.id)"
+                  (click)="addToCart(p, $event)">
+            <i class="fas" [class.fa-cart-plus]="!cartFeedback().has(p.id)" [class.fa-check]="cartFeedback().has(p.id)"></i>
+          </button>
+        </div>
+        <div class="nouv-body">
+          <span class="reco-cat">{{ p.categorie?.nom }}</span>
+          <h4 class="nouv-name">{{ p.nom }}</h4>
+          <span class="reco-price">{{ p.prix | number:'1.2-2' }} TND</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ TOUS LES PRODUITS ═══════════ -->
+  <section class="section-row">
+    <div class="section-header">
+      <h2 class="section-title"><i class="fas fa-store"></i> Tous les produits</h2>
+      <a routerLink="/shop" class="see-all">Catalogue complet <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <!-- Skeleton -->
+    <div class="all-products-grid" *ngIf="loadingAll()">
+      <div class="product-card skeleton" *ngFor="let s of [1,2,3,4,5,6,7,8]">
+        <div class="product-img-wrap skeleton-img"></div>
+        <div class="product-info">
+          <div class="skeleton-line short"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line medium"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="all-products-grid" *ngIf="!loadingAll()">
+      <div class="product-card"
+           *ngFor="let p of allProducts()"
+           (click)="goToProduct(p)">
+
+        <div class="product-img-wrap">
+          <img *ngIf="imageUrl(p)" [src]="imageUrl(p)" [alt]="p.nom"
+               class="product-img" (error)="onImgError($event)" />
+          <span class="no-image" *ngIf="!imageUrl(p)">🐾</span>
+          <button type="button" class="fav-icon-top"
+                  [class.fav-active]="isFavorite(p.id)"
+                  [title]="isFavorite(p.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                  [attr.aria-label]="isFavorite(p.id) ? 'Retirer' : 'Favoris'"
+                  (click)="toggleFavorite(p, $event)">
+            <i class="fas fa-heart"></i>
+          </button>
+          <button type="button" class="add-to-cart"
+                  [title]="cartFeedback().has(p.id) ? 'Ajouté !' : 'Ajouter au panier'"
+                  [class.added]="cartFeedback().has(p.id)"
+                  (click)="addToCart(p, $event)">
+            <i class="fas" [class.fa-cart-plus]="!cartFeedback().has(p.id)" [class.fa-check]="cartFeedback().has(p.id)"></i>
+          </button>
+        </div>
+
+        <div class="product-info">
+          <span class="product-cat">
+            {{ p.categorie?.animal_type?.emoji }} {{ p.categorie?.nom }}
+          </span>
+          <h4 class="product-name">{{ p.nom }}</h4>
+          <div class="product-price-row">
+            <span class="product-price">{{ p.prix | number:'1.2-2' }} TND</span>
+            <span class="product-stock" [class.low]="p.stock < 5">
+              {{ p.stock > 0 ? 'En stock (' + p.stock + ')' : 'Rupture' }}
+            </span>
+          </div>
+          <div class="product-meta" *ngIf="p.marque">{{ p.marque }}</div>
+          <div class="product-actions" (click)="$event.stopPropagation()">
+            <button type="button" class="btn-detail" (click)="goToProduct(p)">
+              <i class="fas fa-eye"></i> Détails
+            </button>
+            <button type="button" class="btn-order-quick" (click)="openOrderModal(p)">
+              <i class="fas fa-bolt"></i> Commander
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!--  MODAL COMMANDE RAPIDE -->
+  <app-quick-order-modal
+    *ngIf="showModal()"
+    [produit]="selectedProduit()"
+    (closed)="onModalClosed($event)">
+  </app-quick-order-modal>
+
+</div>

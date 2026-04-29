@@ -1,0 +1,271 @@
+<!-- order-form.component.html -->
+<section class="order-form">
+  <div class="container">
+
+    <!-- ── Redirection Stripe en cours ── -->
+    <div class="success-screen" *ngIf="loading">
+      <div class="spinner"></div>
+      <h2>Redirection vers Stripe…</h2>
+      <p>Vous allez être redirigé vers la page de paiement sécurisé.</p>
+    </div>
+
+    <!-- ── Contenu principal ── -->
+    <div class="form-wrapper" *ngIf="!loading">
+
+     
+
+      <!-- Titre -->
+      <div class="page-title">
+        <h1>Finaliser ma commande</h1>
+        <p>Remplissez les informations ci-dessous pour confirmer votre achat.</p>
+      </div>
+
+      <!-- Bannière erreur -->
+      <div class="error-banner" *ngIf="error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ error }}</span>
+        <button (click)="error = ''" aria-label="Fermer"><i class="fas fa-times"></i></button>
+      </div>
+
+      <!-- Chargement du produit -->
+      <div class="product-loading" *ngIf="productLoading">
+        <div class="spinner"></div>
+        <p>Chargement du produit…</p>
+      </div>
+
+      <!-- Aucun produit (ni cart ni single product) -->
+      <div class="no-product" *ngIf="!isCartMode && !produitId && !produit && !productLoading">
+        <i class="fas fa-shopping-cart"></i>
+        <h2>Aucun produit sélectionné</h2>
+        <a routerLink="/shop" class="btn-shop">
+          <i class="fas fa-store"></i> Découvrir la boutique
+        </a>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════
+           MODE PANIER
+      ══════════════════════════════════════════════════════════ -->
+      <div class="order-grid" *ngIf="isCartMode">
+
+        <!-- Colonne gauche : récapitulatif panier -->
+        <aside class="order-summary">
+          <h2 class="summary-title">Récapitulatif du panier</h2>
+
+          <div class="cart-recap-list">
+            <div class="cart-recap-item" *ngFor="let item of cartItems">
+              <div class="ci-img-wrap">
+                <img [src]="imageUrl(item.produit)" [alt]="item.produit.nom" *ngIf="imageUrl(item.produit)" />
+                <div class="ci-no-img" *ngIf="!imageUrl(item.produit)"><i class="fas fa-image"></i></div>
+              </div>
+              <div class="ci-meta">
+                <span class="ci-name">{{ item.produit.nom }}</span>
+                <span class="ci-brand" *ngIf="item.produit.marque">{{ item.produit.marque }}</span>
+              </div>
+              <div class="ci-right">
+                <span class="ci-qty">× {{ item.qty }}</span>
+                <span class="ci-subtotal">{{ (item.produit.prix * item.qty) | number:'1.2-2' }} TND</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="price-breakdown">
+            <div class="price-row">
+              <span>Sous-total ({{ totalItems }} article{{ totalItems > 1 ? 's' : '' }})</span>
+              <span>{{ totalTTC | number:'1.2-2' }} TND</span>
+            </div>
+            <div class="price-row delivery">
+              <span><i class="fas fa-truck"></i> Livraison</span>
+              <span class="free">Gratuite</span>
+            </div>
+            <div class="price-total">
+              <span>Total</span>
+              <strong>{{ totalTTC | number:'1.2-2' }} TND</strong>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Colonne droite : formulaire -->
+        <main class="order-fields">
+          <form (ngSubmit)="submit()" #cartForm="ngForm" novalidate>
+
+            <!-- Téléphone -->
+            <div class="field-group">
+              <label class="field-label" for="tel-cart">
+                <i class="fas fa-phone"></i> Numéro de téléphone *
+              </label>
+              <input
+                id="tel-cart"
+                type="tel"
+                [(ngModel)]="numero_telephone"
+                name="telephone"
+                placeholder="Ex : 22 345 678"
+                pattern="[0-9]{8,15}"
+                required
+              />
+            </div>
+
+            <!-- Adresse -->
+            <div class="field-group">
+              <label class="field-label" for="addr-cart">
+                <i class="fas fa-map-marker-alt"></i> Adresse de livraison *
+              </label>
+              <textarea
+                id="addr-cart"
+                [(ngModel)]="adresse_livraison"
+                name="adresse"
+                rows="4"
+                placeholder="Numéro, rue, ville, code postal…"
+                required
+              ></textarea>
+            </div>
+
+            <!-- Soumettre -->
+            <button
+              type="submit"
+              class="submit-btn"
+              [disabled]="loading"
+              [class.is-loading]="loading"
+            >
+              <ng-container *ngIf="!loading">
+                <i class="fas fa-lock"></i>
+                Payer avec Stripe — {{ totalTTC | number:'1.2-2' }} TND
+              </ng-container>
+              <ng-container *ngIf="loading">
+                <div class="spinner small white"></div>
+                Redirection vers Stripe…
+              </ng-container>
+            </button>
+
+          </form>
+        </main>
+
+      </div><!-- /order-grid cart mode -->
+
+      <!-- ══════════════════════════════════════════════════════
+           MODE PRODUIT UNIQUE
+      ══════════════════════════════════════════════════════════ -->
+      <div class="order-grid" *ngIf="!isCartMode && produit">
+
+        <!-- Colonne gauche : résumé produit -->
+        <aside class="order-summary">
+          <h2 class="summary-title">Récapitulatif</h2>
+
+          <div class="product-card-mini">
+            <div class="product-img-wrap">
+              <img [src]="imageUrl()" [alt]="produit.nom" *ngIf="imageUrl()" />
+              <div class="no-img" *ngIf="!imageUrl()">🐾</div>
+            </div>
+            <div class="product-meta">
+              <span class="product-cat" *ngIf="produit.categorie">{{ produit.categorie.nom }}</span>
+              <h3>{{ produit.nom }}</h3>
+              <span class="unit-price">{{ produit.prix | number:'1.2-2' }} TND / unité</span>
+            </div>
+          </div>
+
+          <!-- Total dynamique -->
+          <div class="price-breakdown">
+            <div class="price-row">
+              <span>Sous-total ({{ quantite }} article{{ quantite > 1 ? 's' : '' }})</span>
+              <span>{{ totalTTC | number:'1.2-2' }} TND</span>
+            </div>
+            <div class="price-row delivery">
+              <span><i class="fas fa-truck"></i> Livraison</span>
+              <span class="free">Gratuite</span>
+            </div>
+            <div class="price-total">
+              <span>Total</span>
+              <strong>{{ totalTTC | number:'1.2-2' }} TND</strong>
+            </div>
+          </div>
+
+          <!-- Stock disponible -->
+          <div class="stock-note">
+            <i class="fas fa-box-open"></i>
+            {{ maxQty }} article{{ maxQty > 1 ? 's' : '' }} en stock
+          </div>
+        </aside>
+
+        <!-- Colonne droite : formulaire -->
+        <main class="order-fields">
+          <form (ngSubmit)="submit()" #orderForm="ngForm" novalidate>
+
+            <!-- Quantité -->
+            <div class="field-group">
+              <label class="field-label">
+                <i class="fas fa-sort-numeric-up"></i> Quantité
+              </label>
+              <div class="qty-control">
+                <button type="button" (click)="decrementQty()" [disabled]="quantite <= 1">
+                  <i class="fas fa-minus"></i>
+                </button>
+                <input
+                  type="number"
+                  [(ngModel)]="quantite"
+                  name="quantite"
+                  min="1"
+                  [max]="maxQty"
+                  required
+                />
+                <button type="button" (click)="incrementQty()" [disabled]="quantite >= maxQty">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Téléphone -->
+            <div class="field-group">
+              <label class="field-label" for="tel">
+                <i class="fas fa-phone"></i> Numéro de téléphone *
+              </label>
+              <input
+                id="tel"
+                type="tel"
+                [(ngModel)]="numero_telephone"
+                name="telephone"
+                placeholder="Ex : 22 345 678"
+                pattern="[0-9]{8,15}"
+                required
+              />
+            </div>
+
+            <!-- Adresse -->
+            <div class="field-group">
+              <label class="field-label" for="addr">
+                <i class="fas fa-map-marker-alt"></i> Adresse de livraison *
+              </label>
+              <textarea
+                id="addr"
+                [(ngModel)]="adresse_livraison"
+                name="adresse"
+                rows="4"
+                placeholder="Numéro, rue, ville, code postal…"
+                required
+              ></textarea>
+            </div>
+
+            <!-- Soumettre -->
+            <button
+              type="submit"
+              class="submit-btn"
+              [disabled]="loading"
+              [class.is-loading]="loading"
+            >
+              <ng-container *ngIf="!loading">
+                <i class="fas fa-lock"></i>
+                Payer avec Stripe — {{ totalTTC | number:'1.2-2' }} TND
+              </ng-container>
+              <ng-container *ngIf="loading">
+                <div class="spinner small white"></div>
+                Redirection vers Stripe…
+              </ng-container>
+            </button>
+
+          </form>
+        </main>
+
+      </div><!-- /order-grid single product -->
+
+    </div><!-- /form-wrapper -->
+  </div>
+</section>

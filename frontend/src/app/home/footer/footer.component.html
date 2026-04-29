@@ -1,0 +1,118 @@
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-grid">
+
+      <!-- Brand Section -->
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-icon">🐾</span>
+          <span class="logo-text">PetWorld</span>
+        </div>
+
+        <p class="brand-description">
+          Votre partenaire de confiance pour le bien-être de vos animaux de compagnie.
+          Qualité, amour et soins pour vos amis à quatre pattes.
+        </p>
+
+        <!-- Réseaux sociaux -->
+        <div class="social-block">
+          <p class="social-title">Suivez-nous</p>
+
+          <div class="social-links">
+
+            <!-- FACEBOOK -->
+            <a
+              routerLink="/zooplus_facebook_page"
+              class="social-link facebook"
+              title="Facebook"
+            >
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+
+            <!-- INSTAGRAM -->
+            <a
+              href="#"
+              class="social-link instagram"
+              title="Instagram"
+              (click)="openSocial($event)"
+            >
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+
+            <!-- TIKTOK -->
+            <a
+              href="#"
+              class="social-link tiktok"
+              title="TikTok"
+              (click)="openSocial($event)"
+            >
+              <i class="fa-brands fa-tiktok"></i>
+            </a>
+
+            <!-- LINKEDIN -->
+            <a
+              href="#"
+              class="social-link linkedin"
+              title="LinkedIn"
+              (click)="openSocial($event)"
+            >
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="footer-links">
+        <h4>Liens Rapides</h4>
+        <ul>
+          <li><a routerLink="/">Accueil</a></li>
+          <li><a routerLink="/shop">Boutique</a></li>
+          <li><a routerLink="/promotions">Promotions</a></li>
+          <li><a routerLink="/shop/adoption">Adoption</a></li>
+          <li><a routerLink="/feedback">Laisser un avis</a></li>
+        </ul>
+      </div>
+
+      <!-- Services -->
+      <div class="footer-services">
+        <h4>Services</h4>
+        <ul>
+          <li><a routerLink="/services">Toilettage</a></li>
+          <li><a routerLink="/services">Vétérinaire</a></li>
+          <li><a routerLink="/services">Éducation</a></li>
+          <li><a routerLink="/services">Pension</a></li>
+          <li><a routerLink="/shop/adoption">Adoption</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <ul>
+          <li><i class="fas fa-map-marker-alt"></i> 123 Rue des Animaux, Tunis</li>
+          <li><i class="fas fa-phone"></i> +216 71 234 567</li>
+          <li><i class="fas fa-envelope"></i> contact@petworld.tn</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ currentYear }} PetWorld. Tous droits réservés.</p>
+      <div class="footer-bottom-links">
+        <a routerLink="/feedback">Avis clients</a>
+        <span>·</span>
+        <a routerLink="/promotions">Promotions</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast réseaux sociaux -->
+  <div class="social-toast" [class.visible]="socialToast()">
+    <i class="fas fa-clock"></i>
+    Nos réseaux sociaux seront bientôt disponibles !
+  </div>
+
+</footer>

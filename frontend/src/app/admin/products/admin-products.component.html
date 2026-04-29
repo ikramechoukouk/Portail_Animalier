@@ -1,0 +1,278 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <h1><i class="fa-solid fa-cart-shopping"></i> Gestion des Produits</h1>
+      <p>{{ products().length }} produit(s) au total</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="fa-solid fa-plus"></i> Ajouter un produit
+    </button>
+  </div>
+
+  <!-- Alerte stock épuisé -->
+  @if (outOfStock().length > 0) {
+    <div class="stock-alert">
+      <div class="stock-alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div class="stock-alert-body">
+        <strong>{{ outOfStock().length }} produit(s) en rupture de stock</strong>
+        <span class="stock-alert-names">
+          @for (p of outOfStock(); track p.id) {
+            <span class="stock-chip">{{ p.nom }}</span>
+          }
+        </span>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Chargement...</div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Marque</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of products(); track p.id) {
+            <tr>
+              <td>
+                @if (p.image) {
+                  <img class="thumb" [src]="p.image" />
+                } @else {
+                  <span class="thumb-placeholder">
+                    <i class="fa-solid fa-paw"></i>
+                  </span>
+                }
+              </td>
+              <td><strong>{{ p.nom }}</strong></td>
+              <td><i class="fas fa-paw"></i> {{ p.categorie.nom }}</td>
+              <td class="price">{{ p.prix }} DZD</td>
+              <td [class.low-stock]="p.stock < 10">{{ p.stock }}</td>
+              <td>{{ p.marque || '—' }}</td>
+              <td>
+                <button class="btn-edit" (click)="openModal(p)">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="btn-delete" (click)="delete(p)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<!-- Modal -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>
+          <i class="fa-solid fa-{{ editingProduct() ? 'pen-to-square' : 'box-open' }}"></i>
+          {{ editingProduct() ? 'Modifier le produit' : 'Nouveau produit' }}
+        </h2>
+        <button (click)="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+        <div class="form-row">
+          <div class="field">
+            <label><i class="fa-solid fa-tag"></i> Nom *</label>
+            <input formControlName="nom" placeholder="Nom du produit" />
+          </div>
+          <div class="field">
+            <label><i class="fa-solid fa-building"></i> Marque</label>
+            <input formControlName="marque" placeholder="Marque" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label><i class="fa-solid fa-money-bill"></i> Prix (DZD) *</label>
+            <input formControlName="prix" type="number" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label><i class="fa-solid fa-warehouse"></i> Stock *</label>
+            <input formControlName="stock" type="number" placeholder="0" />
+          </div>
+          <div class="field">
+            <label><i class="fa-solid fa-weight-hanging"></i> Poids</label>
+            <input formControlName="poids" placeholder="2kg, 500g..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label><i class="fa-solid fa-list"></i> Catégorie *</label>
+          <select formControlName="categorie">
+            <option value="">-- Choisir une catégorie --</option>
+            @for (group of groupedCategories(); track group.type.id) {
+              <optgroup [label]="(group.type.emoji ? group.type.emoji + ' ' : '') + group.type.nom">
+                @for (c of group.cats; track c.id) {
+                  <option [value]="c.id">{{ c.nom }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label><i class="fa-solid fa-align-left"></i> Description *</label>
+          <textarea formControlName="description" rows="3" placeholder="Description du produit"></textarea>
+        </div>
+
+        <div class="field">
+          <label><i class="fa-solid fa-image"></i> Image</label>
+          <input type="file" accept="image/*" (change)="onFileChange($event)" />
+        </div>
+
+        <!-- ══ Zone SEO ══ -->
+        <div class="seo-section">
+          <button type="button" class="seo-toggle" (click)="seoExpanded.set(!seoExpanded())">
+            <span class="seo-toggle-left">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+              Référencement naturel (SEO)
+              @if (seoScore > 0) {
+                <span class="seo-badge" [style.background]="seoScoreColor">{{ seoScore }}/100</span>
+              }
+            </span>
+            <i class="fa-solid fa-chevron-{{ seoExpanded() ? 'up' : 'down' }}"></i>
+          </button>
+
+          @if (seoExpanded()) {
+            <div class="seo-body">
+
+              <!-- Bouton IA -->
+              <div class="seo-ai-row">
+                <button type="button" class="btn-ai" (click)="generateSEO()" [disabled]="seoGenerating()">
+                  @if (seoGenerating()) {
+                    <i class="fa-solid fa-spinner fa-spin"></i> Génération en cours…
+                  } @else {
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Générer avec l'IA Groq
+                  }
+                </button>
+                <span class="seo-ai-hint">Basé sur le nom, la description et la marque du produit</span>
+              </div>
+
+              @if (seoError()) {
+                <div class="seo-err"><i class="fa-solid fa-circle-exclamation"></i> {{ seoError() }}</div>
+              }
+
+              <!-- Score bar -->
+              @if (seoScore > 0) {
+                <div class="seo-score-wrap">
+                  <div class="seo-score-header">
+                    Score SEO :
+                    <strong [style.color]="seoScoreColor">{{ seoScore }}/100 — {{ seoScoreLabel }}</strong>
+                  </div>
+                  <div class="seo-score-bar-bg">
+                    <div class="seo-score-bar-fill"
+                         [style.width.%]="seoScore"
+                         [style.background]="seoScoreColor"></div>
+                  </div>
+                  <div class="seo-hints">
+                    <span [class.hint-ok]="(form.value.seo_title?.length ?? 0) >= 50 && (form.value.seo_title?.length ?? 0) <= 60"
+                          [class.hint-warn]="(form.value.seo_title?.length ?? 0) > 0 && !((form.value.seo_title?.length ?? 0) >= 50 && (form.value.seo_title?.length ?? 0) <= 60)"
+                          [class.hint-bad]="!(form.value.seo_title?.length ?? 0)">
+                      <i class="fa-solid fa-circle-{{ (form.value.seo_title?.length ?? 0) >= 50 && (form.value.seo_title?.length ?? 0) <= 60 ? 'check' : 'xmark' }}"></i>
+                      Titre {{ form.value.seo_title?.length ?? 0 }} / 60
+                    </span>
+                    <span [class.hint-ok]="(form.value.seo_description?.length ?? 0) >= 140 && (form.value.seo_description?.length ?? 0) <= 160"
+                          [class.hint-warn]="(form.value.seo_description?.length ?? 0) > 0 && !((form.value.seo_description?.length ?? 0) >= 140 && (form.value.seo_description?.length ?? 0) <= 160)"
+                          [class.hint-bad]="!(form.value.seo_description?.length ?? 0)">
+                      <i class="fa-solid fa-circle-{{ (form.value.seo_description?.length ?? 0) >= 140 && (form.value.seo_description?.length ?? 0) <= 160 ? 'check' : 'xmark' }}"></i>
+                      Description {{ form.value.seo_description?.length ?? 0 }} / 155
+                    </span>
+                    <span [class.hint-ok]="!!form.value.seo_slug" [class.hint-bad]="!form.value.seo_slug">
+                      <i class="fa-solid fa-circle-{{ form.value.seo_slug ? 'check' : 'xmark' }}"></i>
+                      Slug URL
+                    </span>
+                  </div>
+                </div>
+              }
+
+              <!-- Champs SEO -->
+              <div class="field">
+                <label>
+                  <i class="fa-solid fa-heading"></i> Titre SEO
+                  <span class="seo-chars">{{ form.value.seo_title?.length ?? 0 }} / 60</span>
+                </label>
+                <input formControlName="seo_title" placeholder="Titre pour Google (idéal : 50–60 caractères)" maxlength="70" />
+              </div>
+
+              <div class="field">
+                <label>
+                  <i class="fa-solid fa-align-left"></i> Description meta
+                  <span class="seo-chars">{{ form.value.seo_description?.length ?? 0 }} / 155</span>
+                </label>
+                <textarea formControlName="seo_description" rows="3"
+                          placeholder="Description pour Google (idéal : 140–160 caractères)" maxlength="200"></textarea>
+              </div>
+
+              <div class="field">
+                <label><i class="fa-solid fa-link"></i> Slug URL</label>
+                <div class="slug-row">
+                  <span class="slug-base">petworld.tn/produits/</span>
+                  <input formControlName="seo_slug" class="slug-input"
+                         placeholder="mon-produit-seo" />
+                </div>
+              </div>
+
+              <!-- Aperçu Google SERP -->
+              @if ((form.value.seo_title || form.value.nom)) {
+                <div class="serp-preview">
+                  <div class="serp-label">
+                    <i class="fab fa-google"></i> Aperçu dans Google
+                  </div>
+                  <div class="serp-card">
+                    <div class="serp-site">
+                      <span class="serp-favicon">P</span>
+                      <div>
+                        <div class="serp-site-name">PetWorld</div>
+                        <div class="serp-url">{{ serp.url }}</div>
+                      </div>
+                    </div>
+                    <div class="serp-title">{{ serp.title }}</div>
+                    <div class="serp-desc">{{ serp.desc || 'Aucune description meta définie.' }}</div>
+                  </div>
+                </div>
+              }
+
+            </div>
+          }
+        </div>
+        <!-- ══ Fin Zone SEO ══ -->
+
+        @if (errorMsg()) {
+          <div class="alert-error">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ errorMsg() }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">
+            <i class="fa-solid fa-xmark"></i> Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              <i class="fa-solid fa-spinner fa-spin"></i> Enregistrement...
+            } @else {
+              <i class="fa-solid fa-{{ editingProduct() ? 'floppy-disk' : 'plus' }}"></i>
+              {{ editingProduct() ? 'Modifier' : 'Créer' }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,66 @@
+<div class="fav-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Mes Favoris</h1>
+      <p *ngIf="!loading()">{{ products().length }} produit{{ products().length > 1 ? 's' : '' }} sauvegardé{{ products().length > 1 ? 's' : '' }}</p>
+      <p *ngIf="loading()">Chargement…</p>
+    </div>
+    <a routerLink="/shop" class="btn-shop">
+      <i class="fas fa-store"></i> Parcourir le catalogue
+    </a>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading()">
+    <div class="spinner"></div>
+    <p>Chargement de vos favoris…</p>
+  </div>
+
+  <!-- Empty -->
+  <div class="empty-state" *ngIf="!loading() && products().length === 0">
+    <div class="empty-icon"><i class="fas fa-bookmark"></i></div>
+    <h3>Aucun favori pour l'instant</h3>
+    <p>Parcourez notre catalogue et cliquez sur <i class="fas fa-bookmark"></i> pour sauvegarder des produits.</p>
+    <a routerLink="/shop" class="btn-shop">Découvrir les produits</a>
+  </div>
+
+  <!-- Grid -->
+  <div class="fav-grid" *ngIf="!loading() && products().length > 0">
+    <div class="fav-card" *ngFor="let p of products()">
+
+      <div class="card-img">
+        <img *ngIf="imageUrl(p)" [src]="imageUrl(p)" [alt]="p.nom" class="card-photo" />
+        <div class="card-no-img" *ngIf="!imageUrl(p)"><i class="fas fa-image"></i></div>
+
+        <span class="badge-animal">
+          {{ p.categorie?.animal_type?.emoji }} {{ p.categorie?.animal_type?.nom }}
+        </span>
+
+        <span class="badge-stock" [ngClass]="stockClass(p.stock)">{{ stockLabel(p.stock) }}</span>
+      </div>
+
+      <div class="card-body">
+        <span class="card-brand">{{ p.marque }}</span>
+        <h3 class="card-name">{{ p.nom }}</h3>
+        <p class="card-price">{{ p.prix | number:'1.2-2' }} TND</p>
+
+        <div class="card-actions">
+          <a [routerLink]="'/shop/product/' + p.id" class="btn-detail">
+            <i class="fas fa-eye"></i> Voir
+          </a>
+          <button
+            class="btn-remove"
+            [disabled]="removing() === p.id"
+            (click)="remove(p)"
+          >
+            <i class="fas fa-bookmark-slash"></i>
+            {{ removing() === p.id ? '…' : 'Retirer' }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

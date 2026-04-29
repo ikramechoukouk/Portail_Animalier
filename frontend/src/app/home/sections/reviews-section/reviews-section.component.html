@@ -1,0 +1,87 @@
+<section class="reviews-section">
+  <div class="reviews-inner">
+
+    <!-- En-tête -->
+    <div class="reviews-header">
+      <h2 class="reviews-title">Ce que disent nos clients</h2>
+
+      <!-- Résumé stats -->
+      <div class="reviews-summary" *ngIf="stats() && stats()!.total > 0">
+        <div class="summary-score">{{ stats()!.moyenne }}</div>
+        <div class="summary-stars">
+          <i class="fas fa-star" *ngFor="let s of filledStars"></i>
+          <i class="far fa-star" *ngFor="let s of emptyStars"></i>
+          <span class="summary-count">{{ stats()!.total }} avis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="reviews-loading" *ngIf="loading()">
+      <div class="rev-spinner"></div>
+    </div>
+
+    <!-- Vide -->
+    <div class="reviews-empty" *ngIf="!loading() && avis().length === 0">
+      <i class="fas fa-comment-slash"></i>
+      <p>Aucun avis pour le moment.<br>Soyez le premier à partager votre expérience !</p>
+      <button type="button" class="btn-leave-review" (click)="goToFeedback()">
+        Laisser un avis
+      </button>
+    </div>
+
+    <!-- Carrousel -->
+    <div class="reviews-carousel" *ngIf="!loading() && avis().length > 0">
+
+      <button type="button" class="carousel-arrow left" (click)="prev()" title="Précédent">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <div class="reviews-cards">
+        <div class="review-card" *ngFor="let a of displayed()">
+          <div class="card-top">
+            <div class="card-avatar">
+              <span>{{ a.nom.charAt(0).toUpperCase() }}</span>
+            </div>
+            <div class="card-meta">
+              <span class="card-name">{{ a.nom }}</span>
+              <span class="card-date">{{ formatDate(a.created_at) }}</span>
+            </div>
+            <div class="card-stars">
+              <i class="fas fa-star" *ngFor="let s of stars(a.note); let i = index"
+                 [class.filled]="i < a.note"></i>
+            </div>
+          </div>
+          <p class="card-comment">{{ a.commentaire }}</p>
+          <div class="card-verified">
+            <i class="fas fa-check-circle"></i> Client vérifié
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="carousel-arrow right" (click)="next()" title="Suivant">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+    </div>
+
+    <!-- Indicateurs -->
+    <div class="carousel-dots" *ngIf="avis().length > 0">
+      <button type="button"
+              *ngFor="let a of avis(); let i = index"
+              class="dot"
+              [class.active]="i === current()"
+              [title]="'Avis ' + (i + 1)"
+              (click)="current.set(i)">
+      </button>
+    </div>
+
+    <!-- CTA -->
+    <div class="reviews-cta">
+      <button type="button" class="btn-leave-review" (click)="goToFeedback()">
+        Laisser votre avis
+      </button>
+    </div>
+
+  </div>
+</section>

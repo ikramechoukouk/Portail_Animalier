@@ -1,0 +1,90 @@
+<div class="page-header">
+  <h2><i class="fas fa-heart"></i> Annonces d'Adoption</h2>
+  <span class="count-badge">{{ filtered.length }} annonce(s)</span>
+</div>
+
+<div class="success-msg" *ngIf="successMsg()">
+  <i class="fas fa-check-circle"></i> {{ successMsg() }}
+</div>
+<div class="error-msg" *ngIf="error()">
+  <i class="fas fa-exclamation-triangle"></i> {{ error() }}
+</div>
+
+<div class="top-bar">
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Rechercher par nom, espèce..."
+           [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  </div>
+  <div class="filter-tabs">
+    <button [class.active]="filter() === 'ALL'"       (click)="filter.set('ALL')">Tous</button>
+    <button [class.active]="filter() === 'DISPONIBLE'" (click)="filter.set('DISPONIBLE')">Disponible</button>
+    <button [class.active]="filter() === 'ADOPTE'"    (click)="filter.set('ADOPTE')">Adopté</button>
+  </div>
+</div>
+
+<div class="loading-state" *ngIf="loading()">
+  <i class="fas fa-spinner fa-spin"></i> Chargement...
+</div>
+
+<table class="data-table" *ngIf="!loading()">
+  <thead>
+    <tr>
+      <th>Animal</th>
+      <th>Espèce</th>
+      <th>Téléphone</th>
+      <th>Date</th>
+      <th>Statut</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let a of filtered">
+      <td>
+        <div class="animal-cell">
+          <img *ngIf="photoUrl(a)" [src]="photoUrl(a)" [alt]="a.nom" [title]="a.nom" class="animal-thumb" />
+          <span class="no-thumb" *ngIf="!photoUrl(a)"><i class="fas fa-paw"></i></span>
+          <strong>{{ a.nom }}</strong>
+        </div>
+      </td>
+      <td>{{ a.espece }}</td>
+      <td>{{ a.telephone }}</td>
+      <td>{{ formatDate(a.created_at) }}</td>
+      <td>
+        <span class="status-badge" [class.disponible]="a.statut === 'DISPONIBLE'" [class.adopte]="a.statut === 'ADOPTE'">
+          {{ a.statut === 'DISPONIBLE' ? 'Disponible' : 'Adopté' }}
+        </span>
+      </td>
+      <td>
+        <button class="action-btn edit" title="Marquer comme adopté"
+                *ngIf="a.statut === 'DISPONIBLE'"
+                (click)="markAdopte(a)">
+          <i class="fas fa-check"></i>
+        </button>
+        <span *ngIf="a.statut === 'ADOPTE'" class="text-muted">—</span>
+      </td>
+    </tr>
+    <tr *ngIf="filtered.length === 0">
+      <td colspan="6" class="empty-row">Aucune annonce trouvée.</td>
+    </tr>
+  </tbody>
+</table>
+
+<style>
+  .page-header { display:flex; align-items:center; gap:12px; }
+  .count-badge { background:#7C3AED; color:#fff; font-size:11px; font-weight:700; padding:2px 10px; border-radius:50px; }
+  .success-msg { background:#D1FAE5; color:#065F46; border:1px solid #A7F3D0; border-radius:8px; padding:10px 16px; margin-bottom:12px; font-size:13.5px; }
+  .error-msg   { background:#FEE2E2; color:#991B1B; border:1px solid #FECACA; border-radius:8px; padding:10px 16px; margin-bottom:12px; font-size:13.5px; }
+  .filter-tabs { display:flex; gap:6px; }
+  .filter-tabs button { padding:6px 14px; border-radius:8px; border:1px solid #e5e7eb; background:white; font-size:12.5px; cursor:pointer; transition:all .2s; }
+  .filter-tabs button.active { background:#7C3AED; color:white; border-color:#7C3AED; }
+  .loading-state { padding:2rem; text-align:center; color:#9CA3AF; }
+  .animal-cell { display:flex; align-items:center; gap:10px; }
+  .animal-thumb { width:36px; height:36px; border-radius:8px; object-fit:cover; border:1px solid #e5e7eb; }
+  .no-thumb { font-size:1.5rem; }
+  .status-badge { display:inline-block; padding:3px 12px; border-radius:50px; font-size:11.5px; font-weight:700; }
+  .status-badge.disponible { background:#D1FAE5; color:#065F46; }
+  .status-badge.adopte     { background:#F3F4F6; color:#6B7280; }
+  .empty-row { text-align:center; color:#9CA3AF; padding:2rem; font-size:13.5px; }
+  .text-muted { color:#9CA3AF; font-size:12px; }
+</style>

@@ -1,0 +1,226 @@
+<div class="db-page">
+
+  <!-- Header -->
+  <div class="db-header">
+    <div>
+      <h1><i class="fa-solid fa-chart-line"></i> Tableau de bord</h1>
+      <p>Vue d'ensemble en temps réel</p>
+    </div>
+    <button class="btn-refresh" (click)="load()" [disabled]="loading()">
+      <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading()"></i>
+      Actualiser
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="db-loading">
+      <i class="fa-solid fa-spinner fa-spin"></i> Chargement…
+    </div>
+  } @else if (stats()) {
+
+    <!-- ── Stat cards ─────────────────────────────────────── -->
+    <div class="stat-cards">
+
+      <div class="scard blue">
+        <div class="scard-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+        <div class="scard-body">
+          <div class="scard-value">{{ stats()!.total_commandes }}</div>
+          <div class="scard-label">Total commandes</div>
+        </div>
+      </div>
+
+      <div class="scard orange">
+        <div class="scard-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="scard-body">
+          <div class="scard-value">{{ stats()!.commandes_attente }}</div>
+          <div class="scard-label">En attente</div>
+        </div>
+      </div>
+
+      <div class="scard green">
+        <div class="scard-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+        <div class="scard-body">
+          <div class="scard-value">{{ fmt(stats()!.total_revenue) }} dt</div>
+          <div class="scard-label">Revenu total</div>
+        </div>
+      </div>
+
+      <div class="scard purple">
+        <div class="scard-icon"><i class="fa-solid fa-box"></i></div>
+        <div class="scard-body">
+          <div class="scard-value">{{ stats()!.total_produits }}</div>
+          <div class="scard-label">Produits</div>
+        </div>
+      </div>
+
+      <div class="scard teal">
+        <div class="scard-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="scard-body">
+          <div class="scard-value">{{ stats()!.total_clients }}</div>
+          <div class="scard-label">Clients</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Row 2 : courbe + top produits ─────────────────── -->
+    <div class="db-row">
+
+      <!-- Courbe ventes 7 jours -->
+      <div class="db-card chart-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-chart-area"></i> Ventes des 7 derniers jours</h3>
+        </div>
+
+        <div class="chart-wrap">
+          <svg viewBox="0 0 560 110" preserveAspectRatio="none" class="line-svg">
+            <!-- Grille horizontale -->
+            <line x1="0" y1="10"  x2="560" y2="10"  class="grid-line"/>
+            <line x1="0" y1="40"  x2="560" y2="40"  class="grid-line"/>
+            <line x1="0" y1="70"  x2="560" y2="70"  class="grid-line"/>
+            <line x1="0" y1="100" x2="560" y2="100" class="grid-line"/>
+            <!-- Zone remplie -->
+            <polygon [attr.points]="chartArea" class="chart-area"/>
+            <!-- Ligne -->
+            <polyline [attr.points]="chartPolyline" class="chart-line" fill="none"/>
+            <!-- Points -->
+            @for (d of stats()!.ventes_semaine; track d.date; let i = $index) {
+              <circle
+                [attr.cx]="(i / (stats()!.ventes_semaine.length - 1)) * 560"
+                [attr.cy]="10 + (1 - d.total / chartMax()) * 90"
+                r="4" class="chart-dot"/>
+            }
+          </svg>
+
+          <!-- Labels dates -->
+          <div class="chart-labels">
+            @for (d of stats()!.ventes_semaine; track d.date) {
+              <span>{{ d.date }}</span>
+            }
+          </div>
+        </div>
+
+        <!-- Légende -->
+        <div class="chart-legend">
+          @for (d of stats()!.ventes_semaine; track d.date) {
+            <div class="legend-item">
+              <span class="legend-date">{{ d.date }}</span>
+              <span class="legend-val">{{ fmt(d.total) }} dt</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Top 5 produits -->
+      <div class="db-card top-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-trophy"></i> Top produits par revenu</h3>
+        </div>
+
+        @if (stats()!.top_produits.length === 0) {
+          <div class="empty-state">
+            <i class="fa-solid fa-box-open"></i>
+            <p>Aucune vente enregistrée</p>
+          </div>
+        } @else {
+          <div class="top-list">
+            @for (p of stats()!.top_produits; track p.nom; let i = $index) {
+              <div class="top-row">
+                <span class="top-rank">#{{ i + 1 }}</span>
+                <div class="top-info">
+                  <div class="top-name">{{ p.nom }}</div>
+                  <div class="top-bar-wrap">
+                    <div class="top-bar"
+                         [style.width.%]="(p.revenu / topProductMax()) * 100"
+                         [style.background]="i === 0 ? '#f59e0b' : i === 1 ? '#94a3b8' : i === 2 ? '#b45309' : '#7c3aed'">
+                    </div>
+                  </div>
+                  <div class="top-stats">
+                    <span>{{ p.total_vendu }} vendus</span>
+                    <span class="top-rev">{{ fmt(p.revenu) }} dt</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <!-- ── Row 3 : statuts + commandes récentes ──────────── -->
+    <div class="db-row">
+
+      <!-- Répartition statuts -->
+      <div class="db-card status-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-chart-pie"></i> Répartition des commandes</h3>
+          <span class="total-badge">{{ totalStatuts() }} total</span>
+        </div>
+        <div class="status-list">
+          @for (s of stats()!.repartition_statuts; track s.statut) {
+            <div class="status-row">
+              <div class="status-meta">
+                <span class="status-dot" [style.background]="statutColor(s.statut)"></span>
+                <span class="status-name">{{ statutLabel(s.statut) }}</span>
+                <span class="status-count">{{ s.count }}</span>
+              </div>
+              <div class="status-bar-bg">
+                <div class="status-bar-fill"
+                     [style.width.%]="statutPct(s.count)"
+                     [style.background]="statutColor(s.statut)">
+                </div>
+              </div>
+              <span class="status-pct">{{ statutPct(s.count) }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Commandes récentes -->
+      <div class="db-card recent-card">
+        <div class="card-header">
+          <h3><i class="fa-solid fa-receipt"></i> Commandes récentes</h3>
+        </div>
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Client</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of stats()!.commandes_recentes; track c.id) {
+              <tr>
+                <td class="order-id">#{{ c.id }}</td>
+                <td>{{ c.client }}</td>
+                <td class="order-date">{{ c.date }}</td>
+                <td>
+                  <span class="order-badge"
+                        [style.background]="statutColor(c.statut) + '1a'"
+                        [style.color]="statutColor(c.statut)"
+                        [style.border-color]="statutColor(c.statut) + '44'">
+                    {{ statutLabel(c.statut) }}
+                  </span>
+                </td>
+                <td class="order-total">{{ fmt(c.total_ht) }} dt</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  } @else {
+    <div class="db-error">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <p>Impossible de charger les statistiques.</p>
+      <button (click)="load()">Réessayer</button>
+    </div>
+  }
+
+</div>

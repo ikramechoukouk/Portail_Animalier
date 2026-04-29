@@ -32,10 +32,11 @@ class ProduitDetailSerializer(serializers.ModelSerializer):
     categorie   = CategorieSerializer(read_only=True)
     likes_count = serializers.SerializerMethodField()
     user_liked  = serializers.SerializerMethodField()
+    promo_info  = serializers.SerializerMethodField()
 
     class Meta:
         model  = Produit
-        fields = '_all_'
+        fields = '__all__'
 
     def get_likes_count(self, obj):
         return obj.likes.count()
@@ -46,10 +47,43 @@ class ProduitDetailSerializer(serializers.ModelSerializer):
             return obj.likes.filter(user=request.user).exists()
         return False
 
+    def get_promo_info(self, obj):
+        from django.utils import timezone
+        from promotions.models import Promotion
+        today = timezone.now().date()
+
+        promo = (
+            Promotion.objects.filter(
+                produits=obj, date_debut__lte=today, date_fin__gte=today
+            ).first()
+            or
+            Promotion.objects.filter(
+                categorie=obj.categorie,
+                date_debut__lte=today,
+                date_fin__gte=today,
+            ).first()
+        )
+
+        if not promo or not promo.is_active():
+            return None
+
+        remise    = promo.calculer_remise(obj.prix)
+        prix_promo = promo.prix_apres_remise(obj.prix)
+
+        return {
+            'id':          promo.id,
+            'titre':       promo.titre,
+            'type_remise': promo.type_remise,
+            'valeur':      float(promo.valeur),
+            'badge':       promo.badge_label(),
+            'remise':      float(remise),
+            'prix_promo':  float(prix_promo),
+        }
+
 class ProduitCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Produit
-        fields = '_all_'
+        fields = '__all__'
         extra_kwargs = {
             'image': {'required': False},
         }
@@ -61,34 +95,90 @@ class LigneCommandeSerializer(serializers.ModelSerializer):
         model = LigneCommande
         fields = ['produit', 'quantite']
 class CommandeCreateSerializer(serializers.ModelSerializer):
-    lignes = LigneCommandeSerializer(many=True)
-    id        = serializers.IntegerField(read_only=True)
-    total_ht  = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
-    
+    lignes        = LigneCommandeSerializer(many=True)
+    id            = serializers.IntegerField(read_only=True)
+    total_ht      = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    points_used   = serializers.IntegerField(write_only=True, required=False, default=0, min_value=0)
+    code_promo    = serializers.CharField(write_only=True, required=False, allow_blank=True, default='')
+    total_payable = serializers.SerializerMethodField()
+
     class Meta:
         model  = Commande
-        fields = ['id', 'lignes', 'adresse_livraison', 'numero_telephone', 'total_ht']
-        read_only_fields = ['id', 'total_ht']
-    
+        fields = ['id', 'lignes', 'adresse_livraison', 'numero_telephone',
+                  'total_ht', 'points_used', 'code_promo', 'total_payable',
+                  'points_utilises', 'remise_promo']
+        read_only_fields = ['id', 'total_ht', 'total_payable', 'points_utilises', 'remise_promo']
+
+    def get_total_payable(self, obj):
+        pts_discount   = Decimal(str(obj.points_utilises)) / Decimal('10')
+        promo_discount = Decimal(str(obj.remise_promo))
+        return max(Decimal('0'), obj.total_ht - pts_discount - promo_discount)
+
     def create(self, validated_data):
+        points_used = validated_data.pop('points_used', 0)
+        code_promo  = validated_data.pop('code_promo', '').strip()
         lignes_data = validated_data.pop('lignes')
-        commande = Commande.objects.create(client=self.context['request'].user, **validated_data)
-        
+        user = self.context['request'].user
+
+        # Calcul du total avant toute écriture DB
         total_ht = Decimal('0')
-        for ligne_data in lignes_data:
-            # ✅ FIX : produit_id direct
-            produit = Produit.objects.get(id=ligne_data['produit'].id)  # ID brut OK maintenant
-            
-            ligne = LigneCommande.objects.create(
+        produit_objs = {}
+        for ld in lignes_data:
+            p = ld['produit']
+            produit_objs[p.id] = p
+            total_ht += p.prix * ld['quantite']
+
+        # Remise code promo
+        promo_discount = Decimal('0')
+        if code_promo:
+            from django.utils import timezone
+            from promotions.models import Promotion as PromoModel
+            today = timezone.now().date()
+            try:
+                promo = PromoModel.objects.get(
+                    code_promo=code_promo,
+                    date_debut__lte=today,
+                    date_fin__gte=today,
+                )
+                if promo.remise_pct:
+                    promo_discount = (total_ht * Decimal(str(promo.remise_pct)) / Decimal('100')).quantize(Decimal('0.01'))
+            except PromoModel.DoesNotExist:
+                pass
+
+        # Remise fidélité
+        pts = 0
+        account = None
+        if points_used > 0:
+            from loyalty.models import LoyaltyAccount
+            account, _ = LoyaltyAccount.objects.get_or_create(user=user)
+            pts = min(points_used, account.points)
+
+        pts_discount  = Decimal(str(pts)) / Decimal('10')
+        total_payable = max(Decimal('0'), total_ht - pts_discount - promo_discount)
+        free          = total_payable == Decimal('0') and (pts > 0 or promo_discount > 0)
+        statut        = 'PAIEMENT_CONFIRME' if free else 'EN_ATTENTE'
+
+        commande = Commande.objects.create(
+            client=user,
+            total_ht=total_ht,
+            points_utilises=pts,
+            remise_promo=promo_discount,
+            statut=statut,
+            **validated_data
+        )
+
+        for ld in lignes_data:
+            p = produit_objs[ld['produit'].id]
+            LigneCommande.objects.create(
                 commande=commande,
-                produit=produit,
-                quantite=ligne_data['quantite'],
-                prix_unitaire=produit.prix
+                produit=p,
+                quantite=ld['quantite'],
+                prix_unitaire=p.prix,
             )
-            total_ht += produit.prix * ligne_data['quantite']
-        
-        commande.total_ht = total_ht
-        commande.save()
+
+        if pts > 0 and account:
+            account.spend_points(pts, f'Remise commande #{commande.id}', commande)
+
         return commande
     
 class CommandeListSerializer(serializers.ModelSerializer):
@@ -176,12 +266,12 @@ class ProductCommentSerializer(serializers.ModelSerializer):
 class ProductLikeSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductLike
-        fields = '_all_'
+        fields = '__all__'
         read_only_fields = ('user', 'created_at', 'product')
 
 
 class ProductFavoriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductFavorite
-        fields = '_all_'
+        fields = '__all__'
         read_only_fields = ('user', 'created_at', 'product')

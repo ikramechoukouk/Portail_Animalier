@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetWorld Store – Produits pour animaux</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #2e7d32;
+  --green-light: #4caf50;
+  --green-pale: #e8f5e9;
+  --blue-fb: #1877f2;
+  --gray-bg: #f0f2f5;
+  --gray-border: #dddfe2;
+  --gray-text: #65676b;
+  --white: #ffffff;
+  --dark: #1c1e21;
+  --radius: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Roboto', sans-serif; background: var(--gray-bg); color: var(--dark); font-size: 15px; }
+
+/* ─── TOP NAV ─── */
+.topnav {
+  position: sticky; top: 0; z-index: 200;
+  background: #fff; border-bottom: 1px solid var(--gray-border);
+  height: 56px; display: flex; align-items: center; padding: 0 16px; gap: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+.topnav .fb-logo { width: 40px; height: 40px; flex-shrink: 0; }
+.topnav .search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--gray-bg); border-radius: 20px; padding: 8px 14px;
+  font-size: 15px; color: var(--gray-text); cursor: text; flex-shrink: 0;
+}
+.topnav .search-bar input { border: none; background: none; outline: none; font-size: 15px; color: var(--dark); width: 180px; }
+.topnav .nav-icons { display: flex; gap: 0; flex: 1; justify-content: center; }
+.nav-icon-btn {
+  width: 48px; height: 44px; border-radius: 8px; border: none; background: none;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--gray-text); font-size: 20px; transition: background 0.15s;
+  text-decoration: none;
+}
+.nav-icon-btn:hover { background: var(--gray-bg); }
+.nav-icon-btn.active { color: var(--blue-fb); border-bottom: 3px solid var(--blue-fb); }
+.topnav .right-icons { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.icon-circle {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--gray-bg);
+  display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;
+}
+
+/* ─── COVER ─── */
+.cover-section { background: var(--white); }
+.cover-img {
+  width: 100%; max-width: 940px; height: 314px; margin: 0 auto; display: block;
+  position: relative; overflow: hidden;
+  background: linear-gradient(120deg, #c8e6c9 0%, #a5d6a7 40%, #81c784 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.cover-img img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.cover-wave {
+  position: absolute; top: 30px; left: 80px;
+  width: 320px; height: 120px; opacity: 0.4;
+}
+
+/* ─── PAGE IDENTITY ─── */
+.page-identity {
+  max-width: 940px; margin: 0 auto;
+  display: flex; align-items: flex-end; gap: 16px; padding: 0 16px 12px;
+  border-bottom: 1px solid var(--gray-border);
+}
+.page-avatar-wrap { margin-top: -36px; flex-shrink: 0; }
+.page-avatar {
+  width: 168px; height: 168px; border-radius: 50%;
+  border: 4px solid white; background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.page-avatar svg { width: 100px; height: 100px; }
+.page-info { flex: 1; padding-bottom: 8px; }
+.page-name { font-size: 28px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.verified-badge { color: var(--blue-fb); font-size: 20px; }
+.page-followers { color: var(--gray-text); font-size: 15px; margin: 2px 0 12px; }
+.page-btns { display: flex; gap: 8px; }
+.btn-blue { background: var(--blue-fb); color: white; border: none; border-radius: 6px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; }
+.btn-gray { background: var(--gray-bg); color: var(--dark); border: none; border-radius: 6px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit; }
+.btn-blue:hover { background: #1565c0; }
+.btn-gray:hover { background: #dddfe2; }
+
+/* ─── TABS ─── */
+.page-tabs { border-top: 1px solid var(--gray-border); background: white; }
+.tabs-inner { max-width: 940px; margin: 0 auto; display: flex; padding: 0 16px; }
+.tab { padding: 14px 16px; font-size: 15px; font-weight: 600; color: var(--gray-text); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+.tab:hover:not(.active) { background: var(--gray-bg); }
+
+/* ─── MAIN LAYOUT ─── */
+.page-body { max-width: 940px; margin: 16px auto; padding: 0 16px; display: flex; gap: 16px; align-items: flex-start; }
+
+/* ─── SIDEBAR (sticky) ─── */
+.sidebar { width: 340px; flex-shrink: 0; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; }
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+.card { background: white; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.card h3 { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+.intro-text { font-size: 14px; color: var(--gray-text); line-height: 1.5; margin-bottom: 12px; text-align: center; }
+.intro-link { color: var(--blue-fb); text-decoration: none; font-size: 14px; display: block; text-align: center; margin-bottom: 12px; }
+.intro-link:hover { text-decoration: underline; }
+.info-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; color: var(--gray-text); }
+.info-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+
+/* Photo grid */
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; border-radius: 6px; overflow: hidden; }
+.photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; cursor: pointer; transition: opacity 0.2s; }
+.photo-grid img:hover { opacity: 0.85; }
+
+/* ─── FEED ─── */
+.feed { flex: 1; min-width: 0; }
+
+/* Post */
+.post { background: white; border-radius: var(--radius); box-shadow: 0 1px 2px rgba(0,0,0,0.1); margin-bottom: 12px; overflow: hidden; }
+.post-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px 8px; }
+.post-av { width: 40px; height: 40px; border-radius: 50%; background: var(--green-pale); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+.post-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.post-author { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.post-author .ver { color: var(--blue-fb); font-size: 13px; }
+.post-time { font-size: 13px; color: var(--gray-text); }
+.post-body { padding: 0 16px 10px; font-size: 15px; line-height: 1.55; }
+.post-img-wrap { width: 100%; overflow: hidden; max-height: 400px; background: #eee; }
+.post-img-wrap img { width: 100%; object-fit: cover; display: block; max-height: 400px; }
+.post-stats { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; font-size: 14px; color: var(--gray-text); border-top: 1px solid var(--gray-border); }
+.reactions-display { display: flex; align-items: center; gap: 4px; }
+.post-actions { display: flex; border-top: 1px solid var(--gray-border); }
+.paction { flex: 1; padding: 8px 4px; border: none; background: none; font-size: 14px; font-weight: 600; color: var(--gray-text); cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; margin: 4px; transition: background 0.15s; }
+.paction:hover { background: var(--gray-bg); color: var(--dark); }
+.paction.liked { color: var(--blue-fb); }
+
+/* Comments */
+.comments-wrap { padding: 10px 16px 4px; background: #fafafa; border-top: 1px solid var(--gray-border); }
+.comment { display: flex; gap: 8px; margin-bottom: 10px; }
+.c-av { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.c-av img { width: 100%; height: 100%; object-fit: cover; }
+.c-bubble { background: var(--gray-bg); border-radius: 18px; padding: 8px 12px; max-width: 90%; }
+.c-name { font-size: 13px; font-weight: 700; }
+.c-text { font-size: 14px; color: var(--dark); margin-top: 2px; line-height: 1.4; }
+.c-meta { font-size: 12px; color: var(--gray-text); margin-top: 4px; margin-left: 4px; }
+.c-like { cursor: pointer; }
+.c-like:hover { color: var(--blue-fb); }
+.comment-input-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; margin-bottom: 8px; }
+.comment-input-row input {
+  flex: 1; border: none; background: var(--gray-bg); border-radius: 20px;
+  padding: 9px 14px; font-size: 14px; outline: none; font-family: inherit;
+}
+.comment-input-row input:focus { outline: 2px solid var(--green-light); }
+.send-btn {
+  background: var(--green); color: white; border: none; border-radius: 50%;
+  width: 34px; height: 34px; cursor: pointer; font-size: 15px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.send-btn:hover { background: var(--green-light); }
+#new-comments-1, #new-comments-2, #new-comments-3 { }
+
+/* ZOOPLUS logo SVG inline */
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <!-- FB Logo -->
+  <svg class="fb-logo" viewBox="0 0 40 40" fill="none">
+    <circle cx="20" cy="20" r="20" fill="#1877f2"/>
+    <path d="M22.5 21h3l.5-3.5H22.5V15.5c0-1 .4-1.8 2-1.8h1.5V11s-1.3-.2-2.7-.2c-2.8 0-4.6 1.7-4.6 4.7V17.5H15.5V21h3.2v9h3.8v-9z" fill="white"/>
+  </svg>
+
+  <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" placeholder="Search Facebook">
+  </div>
+
+  <div class="nav-icons">
+    <a class="nav-icon-btn active" href="#">🏠</a>
+    <a class="nav-icon-btn" href="#">📺</a>
+    <a class="nav-icon-btn" href="#">🛒</a>
+    <a class="nav-icon-btn" href="#">👥</a>
+    <a class="nav-icon-btn" href="#">🎮</a>
+  </div>
+
+  <div class="right-icons">
+    <div class="icon-circle">⋯</div>
+    <div class="icon-circle">💬</div>
+    <div class="icon-circle">🔔</div>
+    <div class="icon-circle" style="background:#2e7d32;color:white;font-weight:700;font-size:14px">Z</div>
+  </div>
+</nav>
+
+<!-- COVER -->
+<div class="cover-section">
+  <div class="cover-img" style="max-width:940px;height:314px;margin:0 auto;position:relative;overflow:hidden;">
+    <img src="image.png" alt="Cover" style="width:100%;height:100%;object-fit:cover;">
+    <!-- Green overlay wave -->
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(46,125,50,0.55) 0%,transparent 60%);pointer-events:none;"></div>
+  </div>
+
+  <!-- PAGE IDENTITY -->
+  <div class="page-identity">
+    <div class="page-avatar-wrap">
+      <div class="page-avatar">
+        <!-- zooplus green circle logo -->
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="50" fill="#2e7d32"/>
+          <circle cx="50" cy="50" r="34" fill="white"/>
+          <circle cx="50" cy="50" r="24" fill="#2e7d32"/>
+          <!-- eye shape -->
+          <path d="M38 50 Q50 38 62 50 Q50 62 38 50Z" fill="white"/>
+          <circle cx="50" cy="50" r="7" fill="#2e7d32"/>
+        </svg>
+      </div>
+    </div>
+    <div class="page-info">
+      <div class="page-name">
+        petworld
+        <!-- verified blue checkmark -->
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="10" fill="#1877f2"/>
+          <path d="M6 10.5l3 3 5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="page-followers">1.1M followers</div>
+      <div class="page-btns">
+        <button class="btn-blue">💬 Message</button>
+        <button class="btn-gray" onclick="this.textContent=this.textContent.includes('Follow')?'✓ Following':'➕ Follow'">➕ Follow</button>
+        <button class="btn-gray">🔍 Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="page-tabs">
+  <div class="tabs-inner">
+    <div class="tab active">Posts</div>
+    <div class="tab">About</div>
+    <div class="tab">Mentions</div>
+    <div class="tab">Reels</div>
+    <div class="tab">Photos</div>
+    <div class="tab">Live</div>
+    <div class="tab">More ▾</div>
+  </div>
+</div>
+
+<!-- MAIN BODY -->
+<div class="page-body">
+
+  <!-- ═══ SIDEBAR (sticky) ═══ -->
+  <aside class="sidebar">
+
+    <!-- Intro -->
+    <div class="card">
+      <h3>Intro</h3>
+      <p class="intro-text">From dog food to cat trees to hamster wheels, our shop caters for pets of all types, breeds and sizes! 🐾</p>
+      <a class="intro-link" href="http://localhost:4200/" target="_blank" onclick="return confirmRedirect(event, 'http://localhost:4200/')">
+        🌐 www.petshop-tunisie.tn
+      </a>
+      <div class="info-row"><span class="info-icon">🏷️</span><span>Page · Pet Store</span></div>
+      <div class="info-row"><span class="info-icon">📞</span><span>+216 71 XXX XXX</span></div>
+      <div class="info-row"><span class="info-icon">✉️</span><span>contact@petshop-tunisie.tn</span></div>
+      <div class="info-row"><span class="info-icon">🔗</span>
+        <a href="http://localhost:4200/" target="_blank" onclick="return confirmRedirect(event,'http://localhost:4200/')" style="color:var(--blue-fb);text-decoration:none;font-size:14px">petshop-tunisie.tn</a>
+      </div>
+    </div>
+
+    <!-- Photos -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="margin:0">Photos</h3>
+        <a href="#" style="color:var(--blue-fb);font-size:14px;font-weight:600;text-decoration:none">See all photos</a>
+      </div>
+      <div class="photo-grid">
+        <img src="https://m.media-amazon.com/images/I/815mJeGdyuL._AC_SL1500_.jpg" alt="Dog">
+        <img src="https://th.bing.com/th/id/R.e553aa34450881f62936aabf02c817c6?rik=NHRqv%2fTc1f5qdg&pid=ImgRaw&r=0" alt="Cat">
+        <img src="https://sc04.alicdn.com/kf/H3e5e141f3f4643fdbbf71a664996c560n.jpg" alt="Pet">
+        <img src="https://m.media-amazon.com/images/I/51jj3OMmQlL.jpg" alt="Rabbit">
+
+        <img src="https://dojiw2m9tvv09.cloudfront.net/83313/1/800x800alimentosysnaks24684.jpg" alt="Dog2">
+        <img src="https://sparpfoten.de/wp-content/uploads/2017/10/zooplus-eigenmarken-exklusivmarken-katze.jpg" alt="Dog3">
+
+
+        <img src="https://ueeshop.ly200-cdn.com/u_file/UPAX/UPAX674/2407/products/11/38cfc5182f.jpg?x-oss-process=image/resize,m_lfit,h_500,w_500" alt="Cat2">
+        <img src="https://oxopackaging.com/assets/images/custom-printed-pet-food-packaging.webp" alt="Dog4">
+        <img src="https://tse2.mm.bing.net/th/id/OIP.SJZBTehlPFKU7OFvgty-agHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Hamster">
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ═══ FEED ═══ -->
+  <main class="feed">
+
+    <!-- ── POST 1 ── -->
+    <div class="post">
+      <div class="post-head">
+        <div class="post-av">
+          <svg viewBox="0 0 40 40" width="40" height="40">
+            <circle cx="20" cy="20" r="20" fill="#2e7d32"/>
+            <circle cx="20" cy="20" r="13" fill="white"/>
+            <circle cx="20" cy="20" r="9" fill="#2e7d32"/>
+            <path d="M14 20 Q20 14 26 20 Q20 26 14 20Z" fill="white"/>
+            <circle cx="20" cy="20" r="3" fill="#2e7d32"/>
+          </svg>
+        </div>
+        <div style="flex:1">
+          <div class="post-author">PetWorld <span class="ver">✔</span></div>
+          <div class="post-time">7h · 🌍</div>
+        </div>
+        <span style="font-size:20px;color:var(--gray-text);cursor:pointer">•••</span>
+      </div>
+      <div class="post-body">
+          🐠 <strong>Nouveauté : Collection Aquariums Tropicaux !</strong><br><br>
+        Créez un magnifique écosystème chez vous. Aquariums, filtres, éclairages et poissons tropicaux disponibles sur notre boutique en ligne !<br><br>
+        🌊 À partir de <strong>35 DT</strong> seulement. Livraison soigneuse garantie.
+        👉 <a href="http://localhost:4200/" target="_blank" onclick="return confirmRedirect(event,'http://localhost:4200/')" style="color:var(--blue-fb)">www.petshop-tunisie.tn</a>
+      </div>
+      <div class="post-img-wrap">
+        <img src="https://oxopackaging.com/assets/images/custom-printed-pet-food-packaging.webp" alt="Dog outside shop">
+      </div>
+      <div class="post-stats">
+        <div class="reactions-display">
+          <span style="font-size:16px">👍</span><span style="font-size:16px">❤️</span><span style="font-size:16px">😢</span>
+          <span style="margin-left:4px">18</span>
+        </div>
+        <span>2 comments · 8 shares</span>
+      </div>
+      <div class="post-actions">
+        <button class="paction" onclick="toggleLike(this)">👍 Like</button>
+        <button class="paction">💬 Comment</button>
+        <button class="paction">↗ Share</button>
+      </div>
+      <div class="comments-wrap">
+        <div class="comment">
+          <div class="c-av"><img src="https://i.pravatar.cc/32?img=47" alt="user"></div>
+          <div>
+            <div class="c-bubble">
+              <div class="c-name">Alison Humphreys</div>
+              <div class="c-text">Our dog was stolen years ago after my Mother tied him up outside a shop. We always keep him safe now thanks to your harnesses! 🙏</div>
+            </div>
+            <div class="c-meta">4h · <span class="c-like">👍 Like</span> · Reply · See translation</div>
+          </div>
+        </div>
+        <div id="new-comments-1"></div>
+        <div class="comment-input-row">
+          <div class="c-av" style="font-size:18px">😊</div>
+          <input type="text" id="inp1" placeholder="Comment as you...">
+          <button class="send-btn" onclick="postComment(1)">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- <!-- ── POST 2 ── -->
+<div class="post">
+  <div class="post-head">
+    <div class="post-av">
+      <svg viewBox="0 0 40 40" width="40" height="40">
+        <circle cx="20" cy="20" r="20" fill="#2e7d32"/>
+        <circle cx="20" cy="20" r="13" fill="white"/>
+        <circle cx="20" cy="20" r="9" fill="#2e7d32"/>
+        <path d="M14 20 Q20 14 26 20 Q20 26 14 20Z" fill="white"/>
+        <circle cx="20" cy="20" r="3" fill="#2e7d32"/>
+      </svg>
+    </div>
+    <div style="flex:1">
+      <div class="post-author">PetWorld  <span class="ver">✔</span></div>
+      <div class="post-time">Sponsored · 🌍</div>
+    </div>
+    <span style="font-size:20px;color:var(--gray-text);cursor:pointer">•••</span>
+  </div>
+
+  <div class="post-body">
+    🐕‍🦺 <strong>Premium cat Food – Healthy Nutrition 🥩</strong><br><br>
+
+    Give your pet the best nutrition with our high-quality cat food, rich in protein and vitamins 🐾<br><br>
+
+    ✔ Supports strong immunity<br>
+    ✔ Improves digestion<br>
+    ✔ Natural ingredients, no additives<br><br>
+
+    🛒 Order now and give your dog a healthy life!
+  </div>
+
+  <div class="post-img-wrap">
+    <img src="https://sc04.alicdn.com/kf/H3e5e141f3f4643fdbbf71a664996c560n.jpg" alt="Dog Food">
+  </div>
+
+  <div class="post-stats">
+    <div class="reactions-display">
+      <span>👍</span><span>❤️</span><span>😍</span>
+      <span style="margin-left:4px">128</span>
+    </div>
+    <span>12 comments · 20 shares</span>
+  </div>
+
+  <div class="post-actions">
+    <button class="paction">👍 Like</button>
+    <button class="paction">💬 Comment</button>
+    <button class="paction">🛒 Buy</button>
+  </div>
+</div>
+<!-- ── POST 3 ── -->
+<div class="post">
+  <div class="post-head">
+    <div class="post-av">
+      <svg viewBox="0 0 40 40" width="40" height="40">
+        <circle cx="20" cy="20" r="20" fill="#2e7d32"/>
+        <circle cx="20" cy="20" r="13" fill="white"/>
+        <circle cx="20" cy="20" r="9" fill="#2e7d32"/>
+        <path d="M14 20 Q20 14 26 20 Q20 26 14 20Z" fill="white"/>
+        <circle cx="20" cy="20" r="3" fill="#2e7d32"/>
+      </svg>
+    </div>
+    <div style="flex:1">
+      <div class="post-author">PetWorld  <span class="ver">✔</span></div>
+      <div class="post-time">Sponsored · 🌍</div>
+    </div>
+    <span style="font-size:20px;color:var(--gray-text);cursor:pointer">•••</span>
+  </div>
+
+  <div class="post-body">
+    🐶 <strong>Interactive Dog Toy – Fun & Smart Play 🎾</strong><br><br>
+
+    Keep your dog active and happy with our durable chew & interactive toy 🐕‍🦺<br><br>
+
+    ✔ Reduces boredom<br>
+    ✔ Improves intelligence & activity<br>
+    ✔ Safe & non-toxic material<br><br>
+
+    🎯 Perfect for daily playtime!
+  </div>
+
+  <div class="post-img-wrap">
+    <img src="https://th.bing.com/th/id/R.e553aa34450881f62936aabf02c817c6?rik=NHRqv%2fTc1f5qdg&pid=ImgRaw&r=0" alt="Dog Toy">
+  </div>
+
+  <div class="post-stats">
+    <div class="reactions-display">
+      <span>👍</span><span>❤️</span><span>😮</span>
+      <span style="margin-left:4px">94</span>
+    </div>
+    <span>8 comments · 15 shares</span>
+  </div>
+
+  <div class="post-actions">
+    <button class="paction">👍 Like</button>
+    <button class="paction">💬 Comment</button>
+    <button class="paction">🛒 Buy</button>
+  </div>
+</div>
+
+  </main>
+</div>
+
+<script>
+function toggleLike(btn) {
+  btn.classList.toggle('liked');
+  btn.textContent = btn.classList.contains('liked') ? '👍 Liked ✓' : '👍 Like';
+}
+
+function postComment(n) {
+  const input = document.getElementById('inp' + n);
+  const container = document.getElementById('new-comments-' + n);
+  const text = input.value.trim();
+  if (!text) return;
+  const div = document.createElement('div');
+  div.className = 'comment';
+  div.innerHTML = `
+    <div class="c-av" style="font-size:18px">😊</div>
+    <div>
+      <div class="c-bubble">
+        <div class="c-name">You</div>
+        <div class="c-text">${text.replace(/</g,'&lt;')}</div>
+      </div>
+      <div class="c-meta">Just now · <span class="c-like">👍 Like</span> · Reply</div>
+    </div>`;
+  container.appendChild(div);
+  input.value = '';
+  div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function confirmRedirect(e, url) {
+  e.preventDefault();
+  window.open(url, '_blank');
+  return false;
+}
+</script>
+</body>
+</html>

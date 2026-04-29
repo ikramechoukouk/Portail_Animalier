@@ -1,0 +1,138 @@
+<!-- En-tête -->
+<div class="page-header">
+  <div class="header-left">
+    <h2><i class="fas fa-shopping-bag"></i> Gestion des Commandes</h2>
+    <span class="orders-count" *ngIf="!loading()">{{ filteredOrders().length }} commande(s)</span>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-state" *ngIf="loading()">
+  <div class="spinner"></div>
+  <p>Chargement des commandes…</p>
+</div>
+
+<!-- Erreur -->
+<div class="error-banner" *ngIf="error()">
+  <i class="fas fa-triangle-exclamation"></i> {{ error() }}
+</div>
+
+<ng-container *ngIf="!loading() && !error()">
+
+  <!-- Onglets filtre statut -->
+  <div class="filter-tabs">
+    <button class="filter-tab" [class.active]="statusFilter() === 'ALL'"
+            (click)="setStatusFilter('ALL')">
+      <i class="fas fa-list"></i> Toutes
+      <span class="tab-count">{{ orders().length }}</span>
+    </button>
+    <button *ngFor="let s of STATUTS"
+            class="filter-tab"
+            [class.active]="statusFilter() === s.value"
+            (click)="setStatusFilter(s.value)">
+      <i class="fas {{ s.icon }}"></i> {{ s.label }}
+      <span class="tab-count">{{ countByStatut(s.value) }}</span>
+    </button>
+  </div>
+
+  <!-- Barre de recherche -->
+  <div class="top-bar">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Rechercher par client ou n° commande…"
+             (input)="onSearch($event)" />
+    </div>
+  </div>
+
+  <!-- Aucun résultat -->
+  <div class="empty-state" *ngIf="filteredOrders().length === 0">
+    <i class="fas fa-inbox"></i>
+    <p>Aucune commande trouvée.</p>
+  </div>
+
+  <!-- Grille de cartes commandes -->
+  <div class="orders-grid" *ngIf="filteredOrders().length > 0">
+
+    <div class="order-card" *ngFor="let o of filteredOrders()"
+         [class.success-flash]="successId() === o.id">
+
+      <!-- En-tête carte -->
+      <div class="card-header">
+        <div class="order-id">#{{ o.id }}</div>
+        <div class="order-date">{{ formatDate(o.date_creation) }}</div>
+      </div>
+
+      <!-- Infos client & montant -->
+      <div class="card-body">
+        <div class="client-row">
+          <span class="client-avatar">{{ o.client_nom.charAt(0).toUpperCase() }}</span>
+          <div class="client-info">
+            <div class="client-name">{{ o.client_nom }}</div>
+            <div class="client-phone" *ngIf="o.numero_telephone">
+              <i class="fas fa-phone"></i> {{ o.numero_telephone }}
+            </div>
+          </div>
+          <div class="order-total">{{ o.total_ht | number:'1.2-2' }} <span>DT</span></div>
+        </div>
+
+        <div class="articles-row">
+          <i class="fas fa-box"></i>
+          {{ o.nb_produits }} article(s)
+          <span *ngIf="o.adresse_livraison" class="address-chip">
+            <i class="fas fa-location-dot"></i> {{ o.adresse_livraison }}
+          </span>
+        </div>
+
+        <!-- Contact client (visible si paiement en attente) -->
+        <div class="contact-row"
+             *ngIf="o.statut === 'EN_ATTENTE' && o.numero_telephone">
+          <span class="contact-label">
+            <i class="fas fa-bell"></i> Client n'a pas encore payé — Contacter :
+          </span>
+          <div class="contact-btns">
+            <a class="btn-call" [href]="'tel:' + o.numero_telephone" title="Appeler">
+              <i class="fas fa-phone"></i> Appeler
+            </a>
+            <a class="btn-whatsapp" [href]="whatsappUrl(o)"
+               target="_blank" rel="noopener" title="WhatsApp">
+              <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contrôle statut -->
+      <div class="card-footer">
+        <!-- Badge statut actuel -->
+        <span class="statut-badge" [ngClass]="'s-' + o.statut.toLowerCase().replace('_', '-')">
+          <i class="fas {{ statutInfo(o.statut).icon }}"></i> {{ statutInfo(o.statut).label }}
+        </span>
+
+        <!-- Dropdown + bouton mise à jour -->
+        <div class="statut-control">
+          <select [(ngModel)]="selectedStatut[o.id]"
+                  [disabled]="updatingId() === o.id"
+                  class="statut-select">
+            <option *ngFor="let s of STATUTS" [value]="s.value">{{ s.label }}</option>
+          </select>
+
+          <button class="btn-update"
+                  [disabled]="updatingId() === o.id || selectedStatut[o.id] === o.statut"
+                  (click)="updateStatut(o)">
+            <span *ngIf="updatingId() !== o.id"><i class="fas fa-check"></i> Appliquer</span>
+            <span *ngIf="updatingId() === o.id" class="saving-dots">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Feedback succès -->
+        <div class="success-msg" *ngIf="successId() === o.id">
+          <i class="fas fa-circle-check"></i> Statut mis à jour !
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</ng-container>

@@ -1,0 +1,156 @@
+<!-- Floating button -->
+<button class="chat-fab" (click)="toggleChat()" [class.open]="isOpen()" aria-label="Ouvrir le chat">
+  <svg *ngIf="!isOpen()" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="white" viewBox="0 0 24 24">
+    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+  </svg>
+  <svg *ngIf="isOpen()" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="white" viewBox="0 0 24 24">
+    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+  </svg>
+</button>
+
+<!-- Chat window -->
+<div class="chat-window" [class.visible]="isOpen()">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="header-info">
+      <div class="avatar">🐾</div>
+      <div>
+        <div class="header-title">Assistant Animalier</div>
+        <div class="header-sub">Propulsé par IA</div>
+      </div>
+    </div>
+    <button class="close-btn" (click)="toggleChat()">✕</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages" #messagesContainer>
+    <ng-container *ngFor="let msg of displayMessages()">
+
+      <!-- User message -->
+      <div *ngIf="msg.role === 'user'" class="message user-message">
+        <div class="bubble user-bubble">{{ msg.text }}</div>
+      </div>
+
+      <!-- Bot message -->
+      <div *ngIf="msg.role === 'assistant'" class="message bot-message">
+        <div class="bot-avatar">🐾</div>
+        <div class="bot-content">
+
+          <!-- Loading dots -->
+          <div *ngIf="msg.loading" class="bubble bot-bubble loading-bubble">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+
+          <!-- Text -->
+          <div *ngIf="!msg.loading && msg.text" class="bubble bot-bubble">
+            {{ msg.text }}
+          </div>
+
+          <!-- Error message -->
+          <div *ngIf="msg.error" class="error-card">
+            ⚠️ {{ msg.error }}
+          </div>
+
+          <!-- Product cards -->
+          <div *ngIf="msg.products && msg.products.length > 0" class="products-grid">
+            <div *ngFor="let p of msg.products" class="product-card">
+              <div class="product-img-wrap">
+                <img *ngIf="p.image" [src]="p.image" [alt]="p.nom" class="product-img" />
+                <div *ngIf="!p.image" class="product-img-placeholder">🛍️</div>
+              </div>
+              <div class="product-info">
+                <div class="product-id">#{{ p.id }}</div>
+                <div class="product-name">{{ p.nom }}</div>
+                <div class="product-meta" *ngIf="p.marque">{{ p.marque }}</div>
+                <div class="product-meta" *ngIf="p.poids">{{ p.poids }}</div>
+                <div class="product-price">{{ p.prix | number:'1.2-2' }} €</div>
+                <div class="product-category">{{ p.animal_type }} › {{ p.categorie }}</div>
+                <div class="product-stock" [class.low-stock]="p.stock < 5">
+                  {{ p.stock > 0 ? 'En stock (' + p.stock + ')' : 'Rupture' }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order payment link -->
+          <div *ngIf="msg.checkoutUrl" class="payment-card">
+            <div class="payment-info">
+              <div class="payment-title">🛒 Commande #{{ msg.orderId }} créée</div>
+              <div class="payment-total">Total: {{ msg.orderTotal | number:'1.2-2' }} €</div>
+            </div>
+            <button class="pay-btn" (click)="openPayment(msg.checkoutUrl!)">
+              💳 Payer maintenant
+            </button>
+          </div>
+
+          <!-- Adoptable animals -->
+          <div *ngIf="msg.animals && msg.animals.length > 0" class="products-grid">
+            <div *ngFor="let a of msg.animals" class="product-card">
+              <div class="product-img-wrap">
+                <img *ngIf="a.photo" [src]="a.photo" [alt]="a.nom" class="product-img" />
+                <div *ngIf="!a.photo" class="product-img-placeholder">🐾</div>
+              </div>
+              <div class="product-info">
+                <div class="product-id">#{{ a.id }}</div>
+                <div class="product-name">{{ a.nom }}</div>
+                <div class="product-meta">{{ a.espece }}</div>
+                <div class="product-meta" *ngIf="a.description">{{ a.description }}</div>
+                <div class="product-price" style="font-size:12px; color:#10b981;">📞 {{ a.telephone }}</div>
+                <div class="product-category">Ajouté le {{ a.date_ajout }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orders list -->
+          <div *ngIf="msg.orders && msg.orders.length > 0" class="orders-list">
+            <div *ngFor="let order of msg.orders" class="order-item">
+              <div class="order-header">
+                <span class="order-id">#{{ order.id }}</span>
+                <span class="order-statut">{{ getStatutLabel(order.statut) }}</span>
+              </div>
+              <div class="order-date">{{ order.date }}</div>
+              <div class="order-products">{{ order.produits.join(', ') }}</div>
+              <div class="order-total">{{ order.total_ht | number:'1.2-2' }} €</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+
+  <!-- Input area -->
+  <div class="input-area">
+
+    <button class="icon-btn" title="Joindre une image" >
+      <i class="fa-solid fa-image"></i>
+    </button>
+
+    <textarea
+      [(ngModel)]="userInput"
+      (keydown)="onKeydown($event)"
+      placeholder="Posez votre question…"
+      rows="2"
+      [disabled]="isLoading()"
+      class="chat-input"
+    ></textarea>
+
+    <button class="icon-btn mic-btn" title="Message vocal" >
+      <i class="fa-solid fa-microphone"></i>
+    </button>
+
+    <button
+      class="send-btn"
+      (click)="sendMessage()"
+      [disabled]="isLoading() || !userInput.trim()"
+    >
+      <svg *ngIf="!isLoading()" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="white" viewBox="0 0 24 24">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+      </svg>
+      <svg *ngIf="isLoading()" class="spin" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="white" viewBox="0 0 24 24">
+        <path d="M12 4V2A10 10 0 0 0 2 12h2a8 8 0 0 1 8-8z"/>
+      </svg>
+    </button>
+  </div>
+</div>

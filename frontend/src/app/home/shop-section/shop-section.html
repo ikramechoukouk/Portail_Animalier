@@ -1,0 +1,62 @@
+<section class="shop">
+  <div class="shop-container">
+
+    <div class="section-header">
+      <h2 class="section-title">Notre Boutique</h2>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading()">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products" *ngIf="!loading()">
+      <div class="card" *ngFor="let p of topProducts()">
+
+        <!-- Image -->
+        <div class="card-image">
+          <img *ngIf="imageUrl(p)" [src]="imageUrl(p)" [alt]="p.nom" [title]="p.nom"
+               onerror="this.style.display='none'" />
+          <div class="no-image" *ngIf="!imageUrl(p)">
+            <i class="fas fa-paw"></i>
+          </div>
+
+          <span class="img-badge badge-left" *ngIf="p.categorie?.animal_type?.nom">
+            {{ p.categorie.animal_type.emoji }} {{ p.categorie.animal_type.nom }}
+          </span>
+
+          <span class="img-badge badge-right" [class.out-stock]="p.stock === 0">
+            {{ p.stock > 0 ? 'En stock' : 'Épuisé' }}
+          </span>
+        </div>
+
+        <!-- Content -->
+        <div class="card-body">
+          <h3 class="product-title">{{ p.nom }}</h3>
+          <p class="product-brand" *ngIf="p.marque">{{ p.marque }}</p>
+
+          <div class="price-row">
+            <span class="price-new">{{ p.prix | number:'1.2-2' }} TND</span>
+            <span class="stock-chip" [class.out-stock-chip]="p.stock === 0">
+              <i class="fas fa-box"></i>
+              {{ p.stock }} restant{{ p.stock > 1 ? 's' : '' }}
+            </span>
+          </div>
+
+          <a routerLink="/shop/product/{{p.id}}"
+             class="detail-btn"
+             [class.disabled]="p.stock === 0">
+            <i class="fas fa-eye"></i> Voir les détails
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="more-products">
+      <a routerLink="/shop" class="btn-outline-shop">Voir tous les produits</a>
+    </div>
+
+  </div>
+</section>

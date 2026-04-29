@@ -1,0 +1,229 @@
+<div class="promo-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><i class="fas fa-tags"></i> Gestion des Promotions</h1>
+      <p class="page-sub">Créez des offres liées à des produits ou catégories — emails envoyés automatiquement</p>
+    </div>
+    <button type="button" class="btn-new" (click)="openForm()">
+      <i class="fas fa-plus"></i> Nouvelle promotion
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="loading()">
+    <div class="spinner"></div><p>Chargement…</p>
+  </div>
+
+  <!-- Empty -->
+  <div class="empty-state" *ngIf="!loading() && promotions().length === 0">
+    <i class="fas fa-tags"></i>
+    <p>Aucune promotion pour l'instant.<br>Créez votre première offre !</p>
+    <button type="button" class="btn-new" (click)="openForm()"><i class="fas fa-plus"></i> Créer une promotion</button>
+  </div>
+
+  <!-- Liste -->
+  <div class="promo-grid" *ngIf="!loading() && promotions().length > 0">
+    <div class="promo-card" *ngFor="let p of promotions()" [class.active]="p.is_active">
+
+      <div class="promo-img-wrap">
+        <img *ngIf="p.image" [src]="p.image" [alt]="p.titre" [title]="p.titre" class="promo-img" />
+        <div *ngIf="!p.image" class="promo-img-placeholder"><i class="fas fa-tag"></i></div>
+        <span class="promo-badge" [class.badge-active]="p.is_active" [class.badge-inactive]="!p.is_active">
+          {{ p.is_active ? 'Active' : 'Terminée' }}
+        </span>
+        <span class="badge-remise-card">{{ p.badge }}</span>
+      </div>
+
+      <div class="promo-body">
+        <div class="promo-header-row">
+          <h3 class="promo-titre">{{ p.titre }}</h3>
+        </div>
+        <p class="promo-desc">{{ p.description }}</p>
+
+        <div class="promo-meta">
+          <span class="meta-item"><i class="fas fa-calendar-days"></i>{{ formatDate(p.date_debut) }} → {{ formatDate(p.date_fin) }}</span>
+          <span class="meta-item scope-chip"><i class="fas fa-crosshairs"></i>{{ porteeLabel(p) }}</span>
+          <span class="meta-item code-chip" *ngIf="p.code_promo"><i class="fas fa-ticket"></i> {{ p.code_promo }}</span>
+          <span class="meta-item mail-chip" [class.sent]="p.emails_envoyes">
+            <i class="fas" [class.fa-envelope-circle-check]="p.emails_envoyes" [class.fa-envelope]="!p.emails_envoyes"></i>
+            {{ p.emails_envoyes ? 'Emails envoyés' : 'Non envoyés' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="promo-actions">
+        <button type="button" class="btn-delete" (click)="delete(p.id)" title="Supprimer">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ MODAL FORMULAIRE ══ -->
+<div class="modal-backdrop" *ngIf="showForm()" (click)="closeForm()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <div class="modal-head">
+      <h2><i class="fas fa-plus-circle"></i> Nouvelle promotion</h2>
+      <button type="button" class="btn-close" (click)="closeForm()" title="Fermer"><i class="fas fa-xmark"></i></button>
+    </div>
+
+    <div class="form-success" *ngIf="successMsg()">
+      <i class="fas fa-circle-check"></i>
+      <div>
+        <strong>{{ successMsg() }}</strong>
+        <p class="emails-count"><i class="fas fa-paper-plane"></i> {{ emailsSent() }} abonné(s) notifié(s)</p>
+      </div>
+    </div>
+
+    <div class="form-error" *ngIf="errorMsg()">
+      <i class="fas fa-triangle-exclamation"></i> {{ errorMsg() }}
+    </div>
+
+    <form class="promo-form" (ngSubmit)="submit()" *ngIf="!successMsg()">
+
+      <!-- Titre -->
+      <div class="form-row">
+        <label>Titre <span class="req">*</span></label>
+        <input type="text" [(ngModel)]="form.titre" name="titre" placeholder="Ex : Promo Ramadan — 20% sur les croquettes" required />
+      </div>
+
+      <!-- Description -->
+      <div class="form-row">
+        <label>Description <span class="req">*</span></label>
+        <textarea [(ngModel)]="form.description" name="description" rows="2" placeholder="Détaillez l'offre…" required></textarea>
+      </div>
+
+      <!-- Type + Valeur -->
+      <div class="form-row-2">
+        <div class="form-row">
+          <label>Type de remise <span class="req">*</span></label>
+          <select [(ngModel)]="form.type_remise" name="type_remise">
+            <option value="PERCENT">Réduction %</option>
+            <option value="FIXED">Montant fixe (DT)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Valeur <span class="req">*</span></label>
+          <div class="input-with-unit">
+            <input type="number" [(ngModel)]="form.valeur" name="valeur"
+                   [min]="form.type_remise === 'PERCENT' ? 1 : 0.5"
+                   [max]="form.type_remise === 'PERCENT' ? 100 : 9999"
+                   step="0.5" placeholder="Ex : 20" required />
+            <span class="unit-badge">{{ form.type_remise === 'PERCENT' ? '%' : 'DT' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portée -->
+      <div class="form-row">
+        <label>Portée de la promotion</label>
+        <div class="portee-btns">
+          <button type="button" class="portee-btn" [class.active]="form.portee === 'global'"    (click)="form.portee='global'">
+            <i class="fas fa-globe"></i> Globale (code promo)
+          </button>
+          <button type="button" class="portee-btn" [class.active]="form.portee === 'categorie'" (click)="form.portee='categorie'">
+            <i class="fas fa-folder"></i> Catégorie
+          </button>
+          <button type="button" class="portee-btn" [class.active]="form.portee === 'produits'"  (click)="form.portee='produits'">
+            <i class="fas fa-box"></i> Produits spécifiques
+          </button>
+        </div>
+      </div>
+
+      <!-- Catégorie select -->
+      <div class="form-row" *ngIf="form.portee === 'categorie'">
+        <label>Catégorie concernée <span class="req">*</span></label>
+        <select [(ngModel)]="form.categorie_id" name="categorie_id">
+          <option value="">-- Choisir --</option>
+          <option *ngFor="let c of categories()" [value]="c.id">
+            {{ c.animal_type.emoji }} {{ c.nom }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Produits multi-select -->
+      <div class="form-row" *ngIf="form.portee === 'produits'">
+        <label>Produits concernés <span class="req">*</span></label>
+        <div class="prod-search-wrap">
+          <input type="text" [value]="prodSearch()" (input)="prodSearch.set($any($event.target).value)"
+                 placeholder="Rechercher un produit…" class="prod-search-input" />
+          <span class="prod-count-chip" *ngIf="selectedProduits.size > 0">
+            {{ selectedProduits.size }} sélectionné(s)
+          </span>
+        </div>
+        <div class="prod-list">
+          <label *ngFor="let p of filteredProducts()" class="prod-item" [class.checked]="selectedProduits.has(p.id)">
+            <input type="checkbox" [checked]="selectedProduits.has(p.id)" (change)="toggleProduit(p.id)" />
+            <span class="prod-name">{{ p.nom }}</span>
+            <span class="prod-prix">{{ p.prix | number:'1.2-2' }} DT</span>
+          </label>
+          <p class="prod-empty" *ngIf="filteredProducts().length === 0">Aucun produit trouvé.</p>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="form-row-2">
+        <div class="form-row">
+          <label>Date début <span class="req">*</span></label>
+          <input type="date" [(ngModel)]="form.date_debut" name="date_debut" title="Date de début" placeholder="jj/mm/aaaa" required />
+        </div>
+        <div class="form-row">
+          <label>Date fin <span class="req">*</span></label>
+          <input type="date" [(ngModel)]="form.date_fin" name="date_fin" title="Date de fin" placeholder="jj/mm/aaaa" required />
+        </div>
+      </div>
+
+      <!-- Code promo + Quantité limitée -->
+      <div class="form-row-2">
+        <div class="form-row">
+          <label>Code promo (optionnel)</label>
+          <input type="text" [(ngModel)]="form.code_promo" name="code_promo"
+                 placeholder="Ex : RAMADAN25" class="input-uppercase" />
+        </div>
+        <div class="form-row">
+          <label>Quantité limitée</label>
+          <div class="qty-limit-row">
+            <label class="switch-label">
+              <input type="checkbox" [(ngModel)]="form.quantite_limitee" name="quantite_limitee" />
+              <span class="switch-text">{{ form.quantite_limitee ? 'Oui' : 'Non' }}</span>
+            </label>
+            <input *ngIf="form.quantite_limitee" type="number"
+                   [(ngModel)]="form.quantite_max" name="quantite_max"
+                   placeholder="Max utilisations" min="1" class="qty-max-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Image -->
+      <div class="form-row">
+        <label>Image (optionnel)</label>
+        <div class="file-upload-area">
+          <input type="file" id="promoImg" accept="image/*" (change)="onImageChange($event)" class="file-input" />
+          <label for="promoImg" class="file-label">
+            <i class="fas fa-image"></i>
+            {{ selectedImage ? selectedImage.name : 'Choisir une image…' }}
+          </label>
+        </div>
+      </div>
+
+      <div class="email-note">
+        <i class="fas fa-paper-plane"></i>
+        Un email HTML sera automatiquement envoyé à tous les abonnés dès la création.
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeForm()">Annuler</button>
+        <button type="submit" class="btn-submit" [disabled]="saving()">
+          <ng-container *ngIf="!saving()"><i class="fas fa-paper-plane"></i> Créer & Envoyer</ng-container>
+          <span *ngIf="saving()" class="dots"><span></span><span></span><span></span></span>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
