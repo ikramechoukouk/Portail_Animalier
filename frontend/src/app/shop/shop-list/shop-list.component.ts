@@ -4,6 +4,7 @@ import { RouterLink, Router } from '@angular/router';
 import { CommandeService, Produit } from '../../core/services/commande.service';
 import { AuthService } from '../../core/services/auth.service';
 import { NavbarComponent } from '../../home/navbar/navbar.component';
+import { QuickOrderModalComponent, OrderResult } from '../../account/quick-order-modal/quick-order-modal.component';
 
 export interface CartItem {
   produit: Produit;
@@ -13,7 +14,7 @@ export interface CartItem {
 @Component({
   selector: 'app-shop-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, NavbarComponent],
+  imports: [CommonModule, RouterLink, NavbarComponent, QuickOrderModalComponent],
   templateUrl: './shop-list.component.html',
   styleUrl: './shop-list.component.css'
 })
@@ -29,8 +30,9 @@ export class ShopListComponent implements OnInit {
   sortBy         = signal('default');
   viewMode       = signal<'grid3' | 'grid4' | 'list'>('grid3');
   currentPage    = signal(1);
-  cart           = signal<CartItem[]>([]);
-  cartOpen       = signal(false);
+  cart               = signal<CartItem[]>([]);
+  cartOpen           = signal(false);
+  showCheckoutModal  = signal(false);
   toastMsg       = signal<string | null>(null);
   favorites      = signal<Set<number>>(new Set());
   searchQuery    = signal('');
@@ -280,10 +282,17 @@ export class ShopListComponent implements OnInit {
 
   // ── Checkout ──────────────────────────────────────────────────
   goToCheckout(): void {
-    const cartData = JSON.stringify(this.cart());
-    localStorage.setItem('petworld_checkout_cart', cartData);
     this.cartOpen.set(false);
-    this.router.navigate(['/shop/checkout']);
+    this.showCheckoutModal.set(true);
+  }
+
+  onCheckoutModalClosed(result: OrderResult | null): void {
+    this.showCheckoutModal.set(false);
+    if (result) {
+      this.cart.set([]);
+      localStorage.removeItem('petworld_cart');
+      localStorage.removeItem('petworld_checkout_cart');
+    }
   }
 
   // ── UI helpers ────────────────────────────────────────────────

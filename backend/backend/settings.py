@@ -55,7 +55,7 @@ INSTALLED_APPS = [
 
 # Cle API Groq (gratuite) pour le chatbot IA
 # Inscription sur https://console.groq.com → API Keys → Create API Key
-GROQ_API_KEY = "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"
+GROQ_API_KEY = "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"
 
 STRIPE_SECRET_KEY = "sk_test_51TOOLaCdZIOHey1Pr3WMh5napLrQGzXA71kgJdkrBnCY4qW5aLQZNhBci9ty713CFucoYP3PFlAXh8vnD3aZ5PNd00DY0GW2al"
 STRIPE_PUBLISHABLE_KEY = "pk_test_51TOOLaCdZIOHey1PSsbuHqH9PSC0cuqh7qkPErWWxcUaos9YQTAIKRBvnOviYbbNO11ZG1wdQstBW4TzCgbMTwb9008EyYnqPw"

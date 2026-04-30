@@ -86,7 +86,22 @@ export interface OrderResult {
 
         <!-- ══ FORMULAIRE ══ -->
         <ng-container *ngIf="step() !== 'success'">
-          <div class="product-summary" *ngIf="produit">
+
+          <!-- Cart summary (multiple items) -->
+          <div class="cart-summary" *ngIf="cartMode">
+            <div class="cart-summary-header">
+              <i class="fas fa-shopping-cart"></i>
+              <span>{{ cartItems.length }} article{{ cartItems.length > 1 ? 's' : '' }} dans votre panier</span>
+            </div>
+            <div class="cart-summary-item" *ngFor="let item of cartItems">
+              <span class="csi-name">{{ item.produit.nom }}</span>
+              <span class="csi-qty">× {{ item.qty }}</span>
+              <span class="csi-price">{{ (item.produit.prix * item.qty) | number:'1.2-2' }} DT</span>
+            </div>
+          </div>
+
+          <!-- Single product summary -->
+          <div class="product-summary" *ngIf="produit && !cartMode">
             <div class="prod-img-wrap">
               <img *ngIf="imageUrl(produit)" [src]="imageUrl(produit)" [alt]="produit.nom"
                    class="prod-img" (error)="onImgError($event)" />
@@ -111,7 +126,7 @@ export interface OrderResult {
           <form class="order-form" (ngSubmit)="submit()" #f="ngForm">
             <h3 class="form-section-title">Informations de livraison</h3>
 
-            <div class="form-row">
+            <div class="form-row" *ngIf="!cartMode">
               <label>Quantité</label>
               <div class="qty-control">
                 <button type="button" class="qty-btn" (click)="decrementQty()">−</button>
@@ -208,7 +223,7 @@ export interface OrderResult {
             <!-- Total -->
             <div class="total-preview" [class.preview-free]="totalPayable === 0">
               <div class="total-labels">
-                <span>Sous-total ({{ qty }} article{{ qty > 1 ? 's' : '' }})</span>
+                <span>Sous-total ({{ cartMode ? totalCartQty : qty }} article{{ (cartMode ? totalCartQty : qty) > 1 ? 's' : '' }})</span>
                 <span *ngIf="promoDiscount > 0" class="total-discount-line">
                   Code promo (−{{ activePromo()!.remise_pct }}%)
                 </span>
@@ -276,6 +291,22 @@ export interface OrderResult {
       display:flex; align-items:center; justify-content:center; transition:all .2s;
     }
     .modal-close:hover{color:var(--t1);}
+    .cart-summary {
+      padding:14px; background:var(--bg); border:1px solid var(--line);
+      border-radius:12px; margin-bottom:20px;
+    }
+    .cart-summary-header {
+      display:flex; align-items:center; gap:8px;
+      font-size:13px; font-weight:700; color:var(--t1);
+      margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--line);
+    }
+    .cart-summary-header i { color:var(--blue); }
+    .cart-summary-item {
+      display:flex; align-items:center; font-size:12.5px; padding:4px 0;
+    }
+    .csi-name { flex:1; color:var(--t1); }
+    .csi-qty  { color:var(--t3); margin:0 10px; }
+    .csi-price { color:var(--blue); font-weight:600; }
     .product-summary {
       display:flex; gap:14px; align-items:flex-start; padding:14px;
       background:var(--bg); border:1px solid var(--line); border-radius:12px; margin-bottom:20px;
@@ -501,7 +532,10 @@ export interface OrderResult {
 })
 export class QuickOrderModalComponent implements OnInit {
   @Input()  produit: Produit | null = null;
+  @Input()  cartItems: { produit: Produit; qty: number }[] = [];
   @Output() closed = new EventEmitter<OrderResult | null>();
+
+  get cartMode(): boolean { return this.cartItems.length > 0; }
 
   private svc        = inject(CommandeService);
   private loyaltySvc = inject(LoyaltyService);
@@ -533,7 +567,16 @@ export class QuickOrderModalComponent implements OnInit {
     }
   }
 
-  get total(): number        { return (Number(this.produit?.prix) || 0) * this.qty; }
+  get totalCartQty(): number {
+    return this.cartItems.reduce((sum, i) => sum + i.qty, 0);
+  }
+
+  get total(): number {
+    if (this.cartMode) {
+      return this.cartItems.reduce((sum, i) => sum + Number(i.produit.prix) * i.qty, 0);
+    }
+    return (Number(this.produit?.prix) || 0) * this.qty;
+  }
   get promoDiscount(): number {
     const p = this.activePromo();
     if (!p || !p.remise_pct) return 0;
@@ -581,14 +624,18 @@ export class QuickOrderModalComponent implements OnInit {
   }
 
   submit() {
-    if (!this.produit) return;
+    if (!this.cartMode && !this.produit) return;
     this.loading.set(true);
     this.errorMsg.set(null);
+
+    const lignes = this.cartMode
+      ? this.cartItems.map(i => ({ produit: i.produit.id, quantite: i.qty, prix_unitaire: Number(i.produit.prix) }))
+      : [{ produit: this.produit!.id, quantite: this.qty, prix_unitaire: Number(this.produit!.prix) }];
 
     const payload: CommandePayload = {
       adresse_livraison: this.form.adresse,
       numero_telephone:  this.form.telephone,
-      lignes: [{ produit: this.produit.id, quantite: this.qty, prix_unitaire: Number(this.produit.prix) }],
+      lignes,
       points_used: this.ptsToUse > 0 ? this.ptsToUse : undefined,
       code_promo:  this.activePromo()?.code || undefined,
     };

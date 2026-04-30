@@ -3,6 +3,8 @@ import { Component, OnInit, signal, inject, PLATFORM_ID } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
+import { QuickOrderModalComponent, OrderResult } from '../quick-order-modal/quick-order-modal.component';
+import { Produit } from '../../core/services/commande.service';
 
 interface CartDisplayItem {
   name:  string;
@@ -14,7 +16,7 @@ interface CartDisplayItem {
 @Component({
   selector: 'app-client-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule, QuickOrderModalComponent],
   template: `
     <div class="client-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
 
@@ -221,6 +223,13 @@ interface CartDisplayItem {
       <!-- Mobile overlay -->
       <div class="mobile-overlay" *ngIf="mobileOpen()" (click)="toggleSidebar()"></div>
     </div>
+
+    <!-- Checkout Modal (panier topbar) -->
+    <app-quick-order-modal
+      *ngIf="showCheckoutModal()"
+      [cartItems]="rawCartItems"
+      (closed)="onCheckoutModalClosed($event)">
+    </app-quick-order-modal>
   `,
   styles: [`
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
@@ -567,9 +576,10 @@ export class ClientLayoutComponent implements OnInit {
   private platformId = inject(PLATFORM_ID);
   private auth = inject(AuthService);
 
-  sidebarCollapsed = signal(false);
-  mobileOpen       = signal(false);
-  cartOpen         = signal(false);
+  sidebarCollapsed    = signal(false);
+  mobileOpen          = signal(false);
+  cartOpen            = signal(false);
+  showCheckoutModal   = signal(false);
 
   user = {
     name: 'Client',
@@ -580,6 +590,7 @@ export class ClientLayoutComponent implements OnInit {
   pendingOrders = 0;
   notifications = 2;
   cartItems: CartDisplayItem[] = [];
+  rawCartItems: { produit: Produit; qty: number }[] = [];
 
   get cartCount(): number  { return this.cartItems.reduce((s, i) => s + i.qty, 0); }
   get cartSubtotal(): number { return this.cartItems.reduce((s, i) => s + i.qty * i.price, 0); }
@@ -588,8 +599,9 @@ export class ClientLayoutComponent implements OnInit {
     if (!isPlatformBrowser(this.platformId)) return;
     try {
       const raw = localStorage.getItem('petworld_cart');
-      if (!raw) { this.cartItems = []; return; }
+      if (!raw) { this.cartItems = []; this.rawCartItems = []; return; }
       const items: { produit: any; qty: number }[] = JSON.parse(raw);
+      this.rawCartItems = items as { produit: Produit; qty: number }[];
       this.cartItems = items.map(item => {
         const img: string = item.produit?.image ?? '';
         return {
@@ -599,7 +611,7 @@ export class ClientLayoutComponent implements OnInit {
           price: Number(item.produit?.prix ?? 0)
         };
       });
-    } catch { this.cartItems = []; }
+    } catch { this.cartItems = []; this.rawCartItems = []; }
   }
 
   ngOnInit() {
@@ -625,9 +637,19 @@ export class ClientLayoutComponent implements OnInit {
 
   goToCart() {
     this.cartOpen.set(false);
-    const raw = localStorage.getItem('petworld_cart');
-    if (raw) localStorage.setItem('petworld_checkout_cart', raw);
-    this.router.navigate(['/shop/checkout']);
+    this.loadCart();
+    this.showCheckoutModal.set(true);
+  }
+
+  onCheckoutModalClosed(result: OrderResult | null) {
+    this.showCheckoutModal.set(false);
+    if (result) {
+      this.cartItems = [];
+      this.rawCartItems = [];
+      localStorage.removeItem('petworld_cart');
+      localStorage.removeItem('petworld_checkout_cart');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'petworld_cart' }));
+    }
   }
 
   toggleUserMenu() { this.router.navigate(['/account/profile']); }

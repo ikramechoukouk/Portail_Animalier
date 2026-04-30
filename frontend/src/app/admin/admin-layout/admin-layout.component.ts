@@ -32,7 +32,7 @@ export class AdminLayoutComponent implements OnInit {
   
     { path: '/admin/clients',      icon: 'fa-users',       label: 'Clients'        },
    
-    { path: '/admin/parametres',   icon: 'fa-gear',        label: 'Paramètres'     },
+   
     
   ];
 

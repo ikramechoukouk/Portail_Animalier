@@ -380,3 +380,12 @@
 
 </div>
 <!-- /shop-page -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     CHECKOUT MODAL (ouvert depuis le panier)
+════════════════════════════════════════════════════════════════ -->
+<app-quick-order-modal
+  *ngIf="showCheckoutModal()"
+  [cartItems]="cart()"
+  (closed)="onCheckoutModalClosed($event)">
+</app-quick-order-modal>
