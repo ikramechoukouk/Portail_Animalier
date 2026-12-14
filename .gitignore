@@ -1,4 +1,18 @@
+# Python
 env/
+venv/
+.venv/
 __pycache__/
 *.pyc
 db.sqlite3
+.env
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
